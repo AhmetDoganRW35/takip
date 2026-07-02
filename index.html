@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rainwater · İzmir Saha Yönetim Paneli</title>
+
+<!-- PWA: telefona kurulabilir uygulama -->
+<meta name="theme-color" content="#0C447C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rainwater Saha">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMTgwIDE4MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSIzNiIgZmlsbD0iIzBDNDQ3QyIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iNzAiIHI9IjMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIvPjxwYXRoIGQ9Ik05MCAxMDBWMTQ1IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSI3MCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48L3N2Zz4=">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Rainwater Saha Paneli","short_name":"Rainwater Saha","start_url":".","display":"standalone","background_color":"%230C447C","theme_color":"%230C447C","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgMTkyIDE5MiI+PHJlY3Qgd2lkdGg9IjE5MiIgaGVpZ2h0PSIxOTIiIHJ4PSIzOCIgZmlsbD0iIzBDNDQ3QyIvPjxjaXJjbGUgY3g9Ijk2IiBjeT0iNzUiIHI9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOSIvPjxwYXRoIGQ9Ik05NiAxMDdWMTU1IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iOTYiIGN5PSI3NSIgcj0iMTEiIGZpbGw9IiNmZmYiLz48L3N2Zz4=","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:system-ui,'Segoe UI',Roboto,sans-serif;color:#1a1a1a;background:#f4f5f7;}
+  header{background:#0C447C;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  header h1{font-size:18px;letter-spacing:.5px;}
+  header .sub{font-size:12px;opacity:.85;}
+  header .actions{margin-left:auto;display:flex;gap:7px;}
+  header button{background:#fff;color:#0C447C;border:none;border-radius:7px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;}
+  header button:hover{background:#e6f1fb;}
+  header button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);}
+  header button.ghost:hover{background:rgba(255,255,255,.12);}
+  .wrap{display:flex;height:calc(100vh - 50px);}
+  #map{flex:1;}
+  .panel{width:340px;background:#fff;border-left:1px solid #e2e4e8;overflow-y:auto;display:flex;flex-direction:column;}
+  .tabs{display:flex;border-bottom:1px solid #e2e4e8;position:sticky;top:0;background:#fff;z-index:5;}
+  .tab{flex:1;padding:12px;text-align:center;font-size:13px;font-weight:600;color:#888;cursor:pointer;border-bottom:2px solid transparent;}
+  .tab.aktif{color:#0C447C;border-bottom-color:#0C447C;}
+  .tab-icerik{padding:16px;display:none;}
+  .tab-icerik.aktif{display:block;}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#888;margin:4px 0 12px;}
+
+  .bolge-satir{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;margin-bottom:7px;cursor:pointer;border:1.5px solid #eee;transition:.15s;}
+  .bolge-satir:hover{background:#f7f8fa;}
+  .bolge-satir.aktif{border-color:currentColor;background:#f7f8fa;}
+  .nokta{width:15px;height:15px;border-radius:5px;flex-shrink:0;}
+  .bolge-satir .ad{font-weight:600;font-size:14px;color:#1a1a1a;}
+  .bolge-satir .ekip{font-size:11px;color:#999;display:block;margin-top:1px;}
+  .bolge-satir .sayi{margin-left:auto;font-size:12px;color:#999;font-weight:600;text-align:right;}
+
+  .form-grup{margin-bottom:11px;}
+  .yardim{font-size:10.5px;color:#aab;margin-top:3px;line-height:1.4;}
+  label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px;}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d5d8dd;border-radius:7px;font-size:13px;font-family:inherit;}
+  input:focus,select:focus{outline:none;border-color:#0C447C;}
+  .btn{width:100%;padding:10px;background:#0C447C;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;}
+  .btn:hover{background:#0a3a6b;}
+  .btn.sec{background:#0F6E56;}
+  .btn.sec:hover{background:#0c5946;}
+  .btn.kucuk{padding:7px;font-size:12px;}
+
+  .musteri-kart{border:1px solid #e8eaed;border-radius:9px;padding:11px;margin-bottom:9px;position:relative;}
+  .musteri-kart .isim{font-weight:600;font-size:14px;}
+  .musteri-kart .adres{font-size:11.5px;color:#888;margin:3px 0 7px;line-height:1.4;}
+  .musteri-kart .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .rozet{font-size:11px;padding:3px 8px;border-radius:12px;font-weight:600;}
+  .durum-secim{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+  .durum-btn{font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#666;}
+  .durum-btn.aktif{color:#fff;border-color:transparent;}
+  .sil{position:absolute;top:9px;right:10px;background:none;border:none;color:#ccc;cursor:pointer;font-size:16px;line-height:1;}
+  .sil:hover{color:#993556;}
+  .bolge-etiket{font-size:10.5px;padding:2px 7px;border-radius:10px;color:#fff;font-weight:600;}
+
+  .durum-bar{position:absolute;bottom:14px;left:14px;z-index:1000;background:#fff;padding:8px 13px;border-radius:8px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:260px;}
+  .durum-bar.yuklu{color:#0F6E56;}
+  .durum-bar.hata{color:#993556;}
+  .ozet{display:flex;gap:8px;margin-bottom:14px;}
+  .ozet-kutu{flex:1;background:#f7f8fa;border-radius:8px;padding:9px;text-align:center;}
+  .ozet-kutu .b{font-size:20px;font-weight:700;color:#0C447C;}
+  .ozet-kutu .k{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;}
+  .magaza-kutu{background:#eef4fb;border:1.5px solid #0C447C;border-radius:11px;padding:12px;margin-bottom:16px;}
+
+  /* minimal müşteri satırı */
+  .m-satir{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:.12s;}
+  .m-satir:hover{background:#f7f9fb;}
+  .m-durum-nokta{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .m-govde{flex:1;min-width:0;}
+  .m-isim{font-size:13.5px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .m-randevu{font-size:10.5px;font-weight:500;color:#185FA5;background:#e6f1fb;padding:1px 6px;border-radius:8px;margin-left:4px;}
+
+  /* gün gezgini (günlük sayfa) */
+  .gun-gezgin{display:flex;align-items:center;gap:8px;background:#0C447C;border-radius:11px;padding:8px 10px;margin-bottom:8px;}
+  .gun-ok{width:34px;height:34px;border:none;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;font-size:20px;cursor:pointer;line-height:1;flex-shrink:0;}
+  .gun-ok:hover{background:rgba(255,255,255,.28);}
+  .gun-orta{flex:1;text-align:center;cursor:pointer;}
+  .gun-ad{font-size:15px;font-weight:700;color:#fff;line-height:1.1;}
+  .gun-tarih{font-size:11.5px;color:#cfe0f2;margin-top:1px;}
+  .ileri-randevu-baslik{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#BA7517;margin:16px 0 6px;}
+
+  /* harita görünüm kontrolleri */
+  .harita-kontrol{background:#f7f8fa;border:1px solid #e8eaed;border-radius:10px;padding:11px 12px;margin-bottom:14px;}
+
+  /* açılır-kapanır çekmeceler (Müşteriler sekmesi) */
+  details.cekmece{border:1px solid #e8eaed;border-radius:10px;margin-bottom:12px;background:#fff;}
+  details.cekmece summary{cursor:pointer;padding:11px 12px;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#666;list-style:none;display:flex;align-items:center;gap:8px;user-select:none;}
+  details.cekmece summary::-webkit-details-marker{display:none;}
+  details.cekmece summary::before{content:"▸";font-size:10px;color:#999;transition:.1s;}
+  details.cekmece[open] summary::before{content:"▾";}
+  details.cekmece summary:hover{background:#f7f9fb;border-radius:10px;}
+  details.cekmece .cekmece-icerik{padding:2px 12px 12px;}
+  .switch-satir{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;font-weight:600;color:#333;}
+  .switch-satir input{width:auto;}
+  .konu-filtre-baslik{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#999;font-weight:700;margin:11px 0 7px;}
+  .konu-filtre{display:flex;flex-wrap:wrap;gap:6px;}
+  .konu-chip{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:14px;border:1.5px solid;cursor:pointer;user-select:none;transition:.12s;}
+  .konu-chip .cnokta{width:9px;height:9px;border-radius:50%;}
+  .konu-chip.pasif{opacity:.35;}
+
+  /* takvim */
+  .takvim-ust{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .tv-ok{width:32px;height:32px;border:1px solid #d5d8dd;background:#fff;border-radius:8px;font-size:18px;cursor:pointer;color:#0C447C;line-height:1;}
+  .tv-ok:hover{background:#eef4fb;}
+  .takvim-gunadlari{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:5px;}
+  .takvim-gunadlari span{text-align:center;font-size:10.5px;font-weight:600;color:#999;text-transform:uppercase;}
+  .takvim-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .tv-gun{aspect-ratio:1;border:1px solid #eee;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:pointer;position:relative;transition:.12s;}
+  .tv-gun:hover{background:#f7f9fb;border-color:#cfe0f2;}
+  .tv-gun.bos{border:none;cursor:default;background:transparent;}
+  .tv-gun.bugun{border-color:#0C447C;border-width:2px;font-weight:700;color:#0C447C;}
+  .tv-gun.secili{background:#0C447C;color:#fff;border-color:#0C447C;}
+  .tv-gun.dolu::after{content:"";position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%;background:#BA7517;}
+  .tv-gun.secili.dolu::after{background:#fff;}
+  .tv-sayi{position:absolute;top:3px;right:5px;font-size:9px;background:#BA7517;color:#fff;border-radius:8px;padding:0 4px;font-weight:600;}
+  .tv-gun.secili .tv-sayi{background:#fff;color:#0C447C;}
+  .m-alt{font-size:11px;color:#999;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .m-ikon{background:none;border:none;color:#ccc;cursor:pointer;font-size:15px;padding:2px 5px;border-radius:5px;flex-shrink:0;}
+  .m-ikon:hover{color:#0C447C;background:#eef4fb;}
+  .m-ikon.sil:hover{color:#993556;background:#fbeef1;}
+  .m-grup-baslik{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin:14px 0 4px;}
+  .m-grup-baslik:first-child{margin-top:0;}
+  .m-grup-nokta{width:9px;height:9px;border-radius:2px;}
+  .m-grup-ok{font-size:10px;color:#999;width:12px;display:inline-block;}
+  .m-grup-sayi{background:#eee;color:#777;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:600;letter-spacing:0;}
+
+  /* düzenleme modalı */
+  .modal-arka{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-kutu{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:380px;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+  .modal-kutu h3{font-size:16px;margin-bottom:14px;color:#0C447C;}
+  .modal-btnlar{display:flex;gap:8px;margin-top:16px;}
+  .modal-btnlar button{flex:1;padding:10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+  .modal-iptal{background:#eee;color:#555;}
+  .modal-kaydet{background:#0F6E56;color:#fff;}
+  .bos-mesaj{font-size:12.5px;color:#aaa;text-align:center;padding:20px 0;}
+  .arama-sonuc{border:1px solid #e8eaed;border-radius:7px;margin-top:5px;max-height:140px;overflow-y:auto;}
+  .arama-sonuc div{padding:8px 10px;font-size:12px;cursor:pointer;border-bottom:1px solid #f0f0f0;}
+  .arama-sonuc div:hover{background:#f0f6fc;}
+  .rota-liste{counter-reset:rota;}
+  .rota-item{display:flex;align-items:center;gap:9px;padding:8px;border-radius:7px;background:#f7f8fa;margin-bottom:5px;font-size:13px;}
+  .rota-num{width:22px;height:22px;border-radius:50%;background:#0C447C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+
+  .ref-kutu{background:#eef4fb;border:1px solid #cfe0f2;border-radius:9px;padding:11px;margin-bottom:14px;}
+  .ref-kutu .rb-baslik{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#0C447C;font-weight:700;margin-bottom:4px;}
+  .ref-kutu .rb-ad{font-size:14px;font-weight:600;color:#1a1a1a;}
+  .ref-kutu .rb-adres{font-size:11px;color:#888;margin-top:2px;}
+  .ref-kutu.bos{background:#f7f8fa;border-color:#e2e4e8;}
+  .ref-kutu.bos .rb-ad{color:#aaa;font-weight:400;font-size:13px;}
+  .mesafe-satir{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #e8eaed;border-radius:8px;margin-bottom:6px;}
+  .mesafe-satir .ms-ad{font-weight:600;font-size:13px;flex:1;}
+  .mesafe-satir .ms-alt{font-size:11px;color:#999;font-weight:400;display:block;margin-top:1px;}
+  .mesafe-satir .ms-km{text-align:right;font-size:13px;font-weight:700;color:#0C447C;white-space:nowrap;}
+  .mesafe-satir .ms-km .ms-sure{display:block;font-size:11px;font-weight:400;color:#0F6E56;}
+  .mesafe-satir .ms-km .ms-kus{display:block;font-size:10px;font-weight:400;color:#bbb;}
+  .konum-nokta{width:13px;height:13px;border-radius:50%;flex-shrink:0;}
+  .ref-sec-btn{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid #0C447C;background:#fff;color:#0C447C;cursor:pointer;font-weight:600;}
+  .ref-sec-btn:hover{background:#0C447C;color:#fff;}
+  .gps-btn{background:#0F6E56 !important;color:#fff !important;}
+  .gps-btn:hover{background:#0c5946 !important;}
+  .mesafe-arama-kart{border:1px dashed #cfe0f2;border-radius:8px;padding:9px 10px;margin-bottom:6px;background:#fafcff;}
+  /* ================= KARANLIK MOD ================= */
+  body.koyu{background:#12161c;color:#e2e5ea;}
+  body.koyu .panel{background:#171c24;border-left-color:#262c37;}
+  body.koyu .tabs{background:#171c24;border-bottom-color:#262c37;}
+  body.koyu .tab{color:#7d8694;}
+  body.koyu .tab.aktif{color:#7db3e8;border-bottom-color:#7db3e8;}
+  body.koyu h2{color:#8b93a1;}
+  body.koyu label{color:#aab2bf;}
+  body.koyu .yardim{color:#5d6675;}
+  body.koyu input,body.koyu select,body.koyu textarea{background:#212835;border-color:#39414f;color:#e2e5ea;}
+  body.koyu input::placeholder,body.koyu textarea::placeholder{color:#5d6675;}
+  body.koyu input:focus,body.koyu select:focus{border-color:#7db3e8;}
+  body.koyu details.cekmece{background:#171c24;border-color:#262c37;}
+  body.koyu details.cekmece summary{color:#8b93a1;}
+  body.koyu details.cekmece summary:hover{background:#1d232d;}
+  body.koyu .harita-kontrol{background:#1d232d;border-color:#262c37;}
+  body.koyu .switch-satir{color:#c6ccd6;}
+  body.koyu .m-satir{border-bottom-color:#232a35;}
+  body.koyu .m-satir:hover{background:#1d232d;}
+  body.koyu .m-alt{color:#7d8694;}
+  body.koyu .m-ikon{color:#5d6675;}
+  body.koyu .m-ikon:hover{color:#7db3e8;background:#1d2836;}
+  body.koyu .m-ikon.sil:hover{color:#e88ba3;background:#2a1d24;}
+  body.koyu .m-grup-baslik{color:#8b93a1;}
+  body.koyu .m-grup-sayi{background:#262c37;color:#9aa2b0;}
+  body.koyu .m-randevu{background:#1d2c3f;color:#7db3e8;}
+  body.koyu .bolge-satir{border-color:#262c37;background:#171c24;}
+  body.koyu .bolge-satir:hover{background:#1d232d;}
+  body.koyu .bolge-satir .ekip{color:#7d8694;}
+  body.koyu .bolge-satir .sayi{color:#7d8694;}
+  body.koyu .ozet-kutu{background:#1d232d;}
+  body.koyu .ozet-kutu .b{color:#7db3e8;}
+  body.koyu .arama-sonuc{border-color:#39414f;background:#212835;}
+  body.koyu .arama-sonuc div{border-bottom-color:#2a3140;}
+  body.koyu .arama-sonuc div:hover{background:#1d2836;}
+  body.koyu .modal-kutu{background:#171c24;}
+  body.koyu .modal-kutu h3{color:#7db3e8;}
+  body.koyu .modal-iptal{background:#262c37;color:#aab2bf;}
+  body.koyu .rota-item{background:#1d232d;border-color:#262c37;}
+  body.koyu .tv-gun{border-color:#262c37;}
+  body.koyu .tv-gun:hover{background:#1d232d;}
+  body.koyu .tv-gun.bugun{border-color:#7db3e8;color:#7db3e8;}
+  body.koyu .tv-gun.secili{background:#1d4ed8;color:#fff;}
+  body.koyu .takvim-gunadlari span{color:#5d6675;}
+  body.koyu .tv-ok{background:#212835;border-color:#39414f;color:#7db3e8;}
+  body.koyu .durum-bar{background:#171c24;color:#aab2bf;box-shadow:0 2px 10px rgba(0,0,0,.4);}
+  body.koyu .durum-btn{background:#212835;border-color:#39414f;color:#9aa2b0;}
+  body.koyu .bos-mesaj{color:#5d6675;}
+  body.koyu .ileri-randevu-baslik{color:#d9a05b;}
+  body.koyu .konu-filtre-baslik{color:#5d6675;}
+  body.koyu .gun-tarih{color:#9db8d8;}
+
+  @media print{header .actions,.panel{display:none;}.wrap{height:auto;}#map{height:92vh;}}
+
+  /* MOBİL DÜZEN — telefonda harita üstte, panel altta */
+  @media (max-width:768px){
+    header{padding:10px 12px;gap:8px;}
+    header h1{font-size:14px;}
+    header .sub{font-size:10.5px;}
+    header button{padding:7px 10px;font-size:12px;}
+    .wrap{flex-direction:column;height:calc(100vh - 46px);height:calc(100dvh - 46px);}
+    #map{flex:none;height:42vh;height:42dvh;min-height:220px;}
+    .panel{width:100%;flex:1;border-left:none;border-top:1px solid #e2e4e8;}
+    .tab{padding:10px 4px;font-size:11.5px;min-width:0;}
+    /* iOS'ta input'a dokununca otomatik zoom olmasın diye 16px */
+    input,select,textarea{font-size:16px;}
+    .durum-btn,.konu-chip{font-size:12px;}
+    .modal-kutu{max-width:100%;}
+    .senk-durum,.durum-bar{max-width:60vw;font-size:11px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>RAINWATER · İZMİR SAHA PANELİ</h1>
+    <div class="sub">Teknik servis yönetimi · 4 bölge · 30 ilçe</div>
+  </div>
+  <div class="actions">
+    <button class="ghost" id="tema-btn" onclick="temaDegistir()" title="Karanlık / aydınlık mod" style="padding:8px 11px;font-size:15px;line-height:1;">🌙</button>
+    <button onclick="tumBolgeler()">Tümünü göster</button>
+    <button onclick="disaAktar()">Yedek al</button>
+    <button class="ghost" onclick="window.print()">Yazdır</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="map"></div>
+  <div class="panel">
+    <div class="tabs">
+      <div class="tab aktif" data-tab="bolgeler" onclick="tabSec('bolgeler')">Bölgeler</div>
+      <div class="tab" data-tab="musteriler" onclick="tabSec('musteriler')">Müşteriler</div>
+      <div class="tab" data-tab="takvim" onclick="tabSec('takvim')">Takvim</div>
+      <div class="tab" data-tab="mesafe" onclick="tabSec('mesafe')">Mesafe & Rota</div>
+    </div>
+
+    <!-- BÖLGELER -->
+    <div class="tab-icerik aktif" id="tab-bolgeler">
+      <div class="ozet">
+        <div class="ozet-kutu"><div class="b" id="oz-musteri">0</div><div class="k">Müşteri</div></div>
+        <div class="ozet-kutu"><div class="b" id="oz-bekleyen">0</div><div class="k">Bekleyen</div></div>
+        <div class="ozet-kutu"><div class="b" id="oz-tamam">0</div><div class="k">Tamam</div></div>
+      </div>
+
+      <div class="magaza-kutu" id="magaza-kutu">
+        <div style="display:flex;align-items:center;gap:9px;cursor:pointer;" onclick="magazaGit()">
+          <span style="font-size:22px;">🏢</span>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:14px;" id="magaza-ad">Rainwater Mağaza</div>
+            <div style="font-size:11px;color:#0C447C;opacity:.8;" id="magaza-adres">—</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:10px;">
+          <button class="btn kucuk" style="flex:1;margin-top:0;background:#BA7517" onclick="magazaTasiModu()" id="magaza-tasi-btn">📌 Konumu değiştir</button>
+          <button class="btn kucuk" style="flex:1;margin-top:0" onclick="magazaGit()">🎯 Haritada göster</button>
+        </div>
+        <div id="magaza-tasi-ipucu" style="font-size:11.5px;color:#BA7517;margin-top:7px;display:none;">
+          Pini haritada sürükleyin ya da yeni konuma tıklayın. Bitince "Kaydet"e basın.
+        </div>
+        <button class="btn kucuk sec" id="magaza-kaydet-btn" style="margin-top:7px;display:none;" onclick="magazaTasiKaydet()">Kaydet</button>
+      </div>
+
+      <h2>Bölgeler ve ekipler</h2>
+      <label class="switch-satir" style="margin-bottom:10px;font-size:12px;">
+        <input type="checkbox" id="sinir-tik-b" checked onchange="sinirAcKapa(this.checked)">
+        <span>Bölge sınır çizgilerini göster</span>
+      </label>
+      <div id="bolge-listesi"></div>
+      <div id="ekip-duzenle" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- MÜŞTERİLER -->
+    <div class="tab-icerik" id="tab-musteriler">
+      <div class="gun-gezgin">
+        <button class="gun-ok" onclick="gunDegistir(-1)">‹</button>
+        <div class="gun-orta" onclick="buguneGit()">
+          <div class="gun-ad" id="gun-ad">Bugün</div>
+          <div class="gun-tarih" id="gun-tarih">—</div>
+        </div>
+        <button class="gun-ok" onclick="gunDegistir(1)">›</button>
+      </div>
+      <div id="bugun-degil-uyari" style="display:none;font-size:11.5px;color:#BA7517;text-align:center;margin-bottom:10px;">
+        Geçmiş/ileri bir güne bakıyorsunuz · <span style="text-decoration:underline;cursor:pointer;" onclick="buguneGit()">bugüne dön</span>
+      </div>
+
+      <details class="cekmece">
+        <summary>Harita görünümü (numara & konu filtresi)</summary>
+        <div class="cekmece-icerik">
+          <label class="switch-satir">
+            <input type="checkbox" id="tum-izmir-numara" onchange="pinleriCiz()">
+            <span>İzmir geneli sıralı numaralandır</span>
+          </label>
+          <div class="konu-filtre-baslik">Haritada göster (konu)</div>
+          <div class="konu-filtre" id="konu-filtre"></div>
+        </div>
+      </details>
+
+      <details class="cekmece" open>
+        <summary>Yeni müşteri / randevu ekle</summary>
+        <div class="cekmece-icerik">
+      <div class="form-grup">
+        <label>Müşteri adı</label>
+        <input id="m-isim" placeholder="Örn. Burcu Hanım">
+        <div class="yardim">Listede ve haritada görünecek isim.</div>
+      </div>
+      <div class="form-grup">
+        <label>Adres ara (İzmir)</label>
+        <input id="m-adres" placeholder="Mahalle / cadde / ilçe yazıp Enter">
+        <div class="arama-sonuc" id="adres-sonuc" style="display:none;"></div>
+        <div class="yardim">Yazarken öneriler açılır (bina no dahil). Numara bulunamazsa pini sürükleyip tam yerine koyun.</div>
+      </div>
+
+      <div style="display:flex;gap:7px;margin-bottom:11px;">
+        <button class="btn kucuk" style="flex:1;background:#BA7517;margin-top:0" onclick="mHaritaSecModu()">🗺️ Haritadan seç</button>
+        <button class="btn kucuk gps-btn" style="flex:1;margin-top:0" onclick="mKonumumuAl()">📍 Mevcut konum</button>
+      </div>
+      <div id="m-harita-ipucu" style="font-size:11.5px;color:#BA7517;margin:-4px 0 11px;display:none;">
+        Haritada müşterinin konumuna tıklayın… (iptal için tekrar butona basın)
+      </div>
+
+      <div class="form-grup" id="m-adres-duzelt-grup" style="display:none;">
+        <label>Seçilen adres (elle düzeltebilirsiniz)</label>
+        <textarea id="m-adres-duzelt" rows="2" style="resize:vertical;line-height:1.4;" oninput="mAdresDuzeltildi()"></textarea>
+        <div id="m-bolge-bilgi" style="font-size:11.5px;margin-top:5px;"></div>
+      </div>
+
+      <div class="form-grup">
+        <label>Telefon (opsiyonel)</label>
+        <input id="m-tel" placeholder="05xx xxx xx xx">
+        <div class="yardim">Pin ve listede hızlı erişim için.</div>
+      </div>
+      <div class="form-grup">
+        <label>Konu <span style="color:#993556">*</span></label>
+        <select id="m-konu">
+          <option value="">— seçin —</option>
+          <option value="kurulum">Kurulum</option>
+          <option value="ariza">Arıza</option>
+          <option value="bakim">Filtre değişimi / Bakım</option>
+          <option value="montaj">Monte / Demonte</option>
+        </select>
+        <div class="yardim">Servis türü; haritadaki pin rengini belirler.</div>
+      </div>
+      <div class="form-grup">
+        <label>İlave not (opsiyonel)</label>
+        <input id="m-not" placeholder="Örn. eşi mimara danışacak">
+        <div class="yardim">Ekstra hatırlatma; pin baloncuğunda görünür.</div>
+      </div>
+      <div class="form-grup">
+        <label>Randevu tarihi / saati (opsiyonel)</label>
+        <input id="m-randevu" type="datetime-local">
+        <div class="yardim">Verilirse müşteri o günün sayfasında ve takvimde görünür.</div>
+      </div>
+      <button class="btn sec" onclick="musteriEkle()">Müşteriyi ekle</button>
+      <div id="secili-konum" style="font-size:11.5px;color:#0F6E56;margin-top:8px;"></div>
+        </div>
+      </details>
+
+      <details class="cekmece" open>
+        <summary>Müşteri listesi</summary>
+        <div class="cekmece-icerik">
+      <div style="display:flex;gap:6px;margin-bottom:12px;align-items:center;">
+        <select id="musteri-grup" onchange="musteriListesiCiz()" style="flex:1;font-size:12px;padding:7px 9px;">
+          <option value="durum">Duruma göre grupla</option>
+          <option value="konu">Konuya göre grupla</option>
+          <option value="bolge">Bölgeye göre grupla</option>
+          <option value="randevu">Randevu tarihine göre</option>
+          <option value="yeni">Önce en yeni eklenen</option>
+          <option value="liste">Gruplama yok (düz liste)</option>
+        </select>
+        <select id="musteri-filtre" onchange="musteriListesiCiz()" style="flex:1;font-size:12px;padding:7px 9px;">
+          <option value="hepsi">Tüm durumlar</option>
+          <option value="bekliyor">Bekleyen</option>
+          <option value="yolda">Yolda</option>
+          <option value="tamam">Tamamlanan</option>
+          <option value="iptal">İptal</option>
+        </select>
+      </div>
+      <div id="musteri-listesi"></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- TAKVİM -->
+    <div class="tab-icerik" id="tab-takvim">
+      <div class="takvim-ust">
+        <button class="tv-ok" onclick="takvimAy(-1)">‹</button>
+        <div id="takvim-baslik" style="flex:1;text-align:center;font-weight:600;font-size:15px;"></div>
+        <button class="tv-ok" onclick="takvimAy(1)">›</button>
+      </div>
+      <div class="takvim-gunadlari">
+        <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+      </div>
+      <div class="takvim-grid" id="takvim-grid"></div>
+      <div style="border-top:1px solid #eee;margin:14px 0;"></div>
+      <h2 id="takvim-gun-baslik">Bir güne tıklayın</h2>
+      <div id="takvim-gun-liste"><div class="bos-mesaj">Randevusu olan bir güne tıklayın.</div></div>
+    </div>
+
+    <!-- MESAFE & ROTA (sade) -->
+    <div class="tab-icerik" id="tab-mesafe">
+
+      <label class="switch-satir" style="margin-bottom:12px;font-size:12px;">
+        <input type="checkbox" id="sinir-tik-m" checked onchange="sinirAcKapa(this.checked)">
+        <span>Bölge sınır çizgilerini göster</span>
+      </label>
+      <h2>🧭 İki nokta arası mesafe</h2>
+      <div class="yardim" style="margin-bottom:10px;">Nereden ve nereye seçin, butona basın. Hepsi bu.</div>
+
+      <div class="form-grup">
+        <label>Nereden</label>
+        <div style="display:flex;gap:6px;">
+          <select id="ab-nereden" style="flex:1"></select>
+          <button class="btn kucuk" style="width:44px;margin-top:0;background:#BA7517" title="Haritadan seç" onclick="abHaritadan('A')">🗺️</button>
+        </div>
+        <div id="ab-adres-A" style="display:none;margin-top:6px;">
+          <input id="ab-adres-input-A" placeholder="Adres yazın… (örn. Kıbrıs Şehitleri Cad. 14)">
+          <div class="arama-sonuc" id="ab-adres-sonuc-A" style="display:none;"></div>
+        </div>
+        <div class="yardim" id="ab-a-bilgi">Mevcut konum, mağaza, müşteri, elle adres… ya da 🗺️ ile haritaya tıklayın.</div>
+      </div>
+
+      <div class="form-grup">
+        <label>Nereye</label>
+        <div style="display:flex;gap:6px;">
+          <select id="ab-nereye" style="flex:1"></select>
+          <button class="btn kucuk" style="width:44px;margin-top:0;background:#BA7517" title="Haritadan seç" onclick="abHaritadan('B')">🗺️</button>
+        </div>
+        <div id="ab-adres-B" style="display:none;margin-top:6px;">
+          <input id="ab-adres-input-B" placeholder="Adres yazın…">
+          <div class="arama-sonuc" id="ab-adres-sonuc-B" style="display:none;"></div>
+        </div>
+        <div class="yardim" id="ab-b-bilgi"></div>
+      </div>
+      <div id="ab-ipucu" style="font-size:11.5px;color:#BA7517;display:none;margin-bottom:8px;">Haritada bir noktaya tıklayın…</div>
+
+      <button class="btn sec" onclick="abHesapla()">Mesafeyi göster</button>
+      <div id="ab-sonuc" style="margin-top:10px;"></div>
+
+      <div style="border-top:1px solid #eee;margin:18px 0 14px;"></div>
+
+      <h2>🚗 Günün rotası</h2>
+      <div class="yardim" style="margin-bottom:10px;">Tek tık: görüntülenen günün TÜM işleri (il geneli), en verimli sırayla. Başlangıç: "Nereden" doluysa orası, değilse mağaza.</div>
+      <div class="form-grup">
+        <label>Kaç servise bölünsün?</label>
+        <select id="rota-servis-sayisi">
+          <option value="1">1 servis (tek rota)</option>
+          <option value="2">2 servis</option>
+          <option value="3">3 servis</option>
+          <option value="4">4 servis</option>
+        </select>
+        <div class="yardim">İşler coğrafi yakınlığa göre servislere paylaştırılır; her servis kendi renginde çizilir.</div>
+      </div>
+      <button class="btn" onclick="gunRotasi()">Günün rotasını oluştur</button>
+      <div id="rota-sonuc" style="margin-top:10px;"></div>
+      <button class="btn kucuk" id="rota-temizle-btn" style="display:none;background:#888" onclick="rotaTemizle()">Haritadaki çizimi temizle</button>
+    </div>
+  </div>
+</div>
+<div class="durum-bar" id="durum">İlçe sınırları yükleniyor…</div>
+
+<div class="modal-arka" id="duzenle-modal">
+  <div class="modal-kutu">
+    <h3>Müşteriyi düzenle</h3>
+    <div class="form-grup"><label>Müşteri adı</label><input id="d-isim"></div>
+    <div class="form-grup"><label>Telefon</label><input id="d-tel"></div>
+    <div class="form-grup"><label>Konu</label>
+      <select id="d-konu">
+        <option value="kurulum">Kurulum</option>
+        <option value="ariza">Arıza</option>
+        <option value="bakim">Filtre değişimi / Bakım</option>
+        <option value="montaj">Monte / Demonte</option>
+      </select>
+    </div>
+    <div class="form-grup"><label>İlave not</label><input id="d-not"></div>
+    <div class="form-grup"><label>Randevu tarihi / saati</label><input id="d-randevu" type="datetime-local"></div>
+    <div class="form-grup"><label>Adres</label>
+      <textarea id="d-adres" rows="2" style="resize:vertical;line-height:1.4;"></textarea>
+    </div>
+    <button class="btn kucuk" style="background:#BA7517" onclick="duzenleKonumHaritadan()">🗺️ Konumu haritadan yeniden seç</button>
+    <div class="form-grup" style="margin-top:12px;"><label>Durum</label>
+      <div class="durum-secim" id="d-durum"></div>
+    </div>
+    <div class="modal-btnlar">
+      <button class="modal-iptal" onclick="duzenleKapat()">İptal</button>
+      <button class="modal-kaydet" onclick="duzenleKaydet()">Kaydet</button>
+    </div>
+    <button style="width:100%;margin-top:8px;padding:9px;border:1px solid #ED93B1;background:#fbeef1;color:#993556;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;" onclick="modaldanSil()">🗑 Bu müşteriyi sil</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ---------- BÖLGE TANIMI ---------- */
+const bolgeTanim = {
+  kuzey:{ad:"Kuzey bölge",renk:"#185FA5",aciklama:"Sanayi ve kuzey kıyı",
+    ilceler:["Aliağa","Bergama","Dikili","Kınık","Foça","Menemen","Çiğli","Karşıyaka","Bayraklı"]},
+  guney:{ad:"Güney bölge",renk:"#0F6E56",aciklama:"Küçük Menderes ve güney kıyı",
+    ilceler:["Menderes","Selçuk","Seferihisar","Torbalı","Bayındır","Tire","Gaziemir","Buca"]},
+  dogu:{ad:"Doğu bölge",renk:"#BA7517",aciklama:"İç kesim ve dağlık ilçeler",
+    ilceler:["Kemalpaşa","Ödemiş","Kiraz","Beydağ","Bornova"]},
+  bati:{ad:"Batı bölge",renk:"#993556",aciklama:"Çeşme yarımadası ve batı",
+    ilceler:["Urla","Çeşme","Karaburun","Güzelbahçe","Konak","Karabağlar","Balçova","Narlıdere"]}
+};
+const durumTanim = {
+  bekliyor:{ad:"Bekliyor",renk:"#888"},
+  yolda:{ad:"Yolda",renk:"#BA7517"},
+  tamam:{ad:"Tamamlandı",renk:"#0F6E56"},
+  iptal:{ad:"İptal",renk:"#993556"}
+};
+// Konu kategorileri — "hepsi" görünümünde her konu bu renkle işaretlenir
+const konuTanim = {
+  kurulum:{ad:"Kurulum",renk:"#185FA5"},
+  ariza:{ad:"Arıza",renk:"#C0392B"},
+  bakim:{ad:"Filtre / Bakım",renk:"#0F6E56"},
+  montaj:{ad:"Monte / Demonte",renk:"#8E44AD"}
+};
+
+function norm(s){return (s||"").toLocaleLowerCase("tr-TR").replaceAll("i̇","i").replace(/\s+/g,"").trim();}
+const ilceBolge={};
+for(const[k,b]of Object.entries(bolgeTanim))b.ilceler.forEach(i=>ilceBolge[norm(i)]=k);
+
+/* ---------- KALICI VERİ ---------- */
+const KEY="rainwater_izmir_saha_v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"null")||{
+  ekipler:{kuzey:"",guney:"",dogu:"",bati:""},
+  musteriler:[]
+};
+// Mağaza (ana üs) — Folkart Vega, Halkapınar/Konak. Sonradan taşınabilir.
+if(!state.magaza){
+  state.magaza={
+    ad:"Rainwater Mağaza",
+    adres:"Folkart Vega, Halkapınar Mah., Mürselpaşa Blv., Konak/İzmir",
+    lat:38.4375, lon:27.1625
+  };
+}
+function kaydet(){localStorage.setItem(KEY,JSON.stringify(state));}
+
+/* ---------- GÜNLÜK SAYFA (gün gezgini) ---------- */
+function _ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+// HTML kaçış: kullanıcı girdilerinin arayüzü bozmasını/kod çalıştırmasını önler
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+let aktifGun=_ymd(new Date());        // ekranda gösterilen gün "YYYY-MM-DD"
+let bugunTakip=_ymd(new Date());      // gece yarısı geçişini yakalamak için
+
+function gunGezginGuncelle(){
+  const adEl=document.getElementById("gun-ad"), tarihEl=document.getElementById("gun-tarih");
+  const uyari=document.getElementById("bugun-degil-uyari");
+  if(!adEl)return;
+  const bugun=_ymd(new Date());
+  const dun=new Date();dun.setDate(dun.getDate()-1);
+  const yarin=new Date();yarin.setDate(yarin.getDate()+1);
+  let ad;
+  if(aktifGun===bugun)ad="Bugün";
+  else if(aktifGun===_ymd(dun))ad="Dün";
+  else if(aktifGun===_ymd(yarin))ad="Yarın";
+  else ad="";
+  const d=new Date(aktifGun+"T12:00:00");
+  const tamTarih=d.toLocaleDateString("tr-TR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  adEl.textContent=ad||tamTarih.split(" ")[0]; // gün adı yoksa haftanın günü
+  tarihEl.textContent=ad?tamTarih:tamTarih.split(" ").slice(1).join(" ");
+  uyari.style.display=(aktifGun===bugun)?"none":"block";
+}
+function gunDegistir(delta){
+  const d=new Date(aktifGun+"T12:00:00");
+  d.setDate(d.getDate()+delta);
+  aktifGun=_ymd(d);
+  gunGezginGuncelle(); musteriListesiCiz(); pinleriCiz();
+}
+function buguneGit(){
+  aktifGun=_ymd(new Date());
+  gunGezginGuncelle(); musteriListesiCiz(); pinleriCiz();
+}
+// gece yarısı otomatik geçiş kontrolü (dakikada bir bakar)
+function geceYarisiKontrol(){
+  const simdiGun=_ymd(new Date());
+  if(simdiGun!==bugunTakip){
+    // yeni güne geçildi
+    const oncedenBugundeydik=(aktifGun===bugunTakip);
+    bugunTakip=simdiGun;
+    if(oncedenBugundeydik){
+      // kullanıcı "bugün"e bakıyorduysa otomatik yeni güne al
+      aktifGun=simdiGun;
+      gunGezginGuncelle(); musteriListesiCiz(); pinleriCiz();
+    } else {
+      gunGezginGuncelle(); // sadece "bugüne dön" uyarısını tazele
+    }
+  }
+}
+setInterval(geceYarisiKontrol, 60000); // her dakika
+
+/* ---------- HARİTA ---------- */
+const map=L.map('map').setView([38.7,27.1],8);
+
+/* ---- TEMA: aydınlık/karanlık, etiketler bölge dolgularının ÜSTÜNDE ---- */
+// etiket panesi: poligonların (400) üstünde, pinlerin (600) altında
+map.createPane("etiketler");
+map.getPane("etiketler").style.zIndex=450;
+map.getPane("etiketler").style.pointerEvents="none";
+
+const TEMALAR={
+  aydinlik:{taban:"light_nolabels", etiket:"light_only_labels"},
+  koyu:{taban:"dark_nolabels",  etiket:"dark_only_labels"}
+};
+let temaAdi=localStorage.getItem("rainwater_tema")||"aydinlik";
+let tabanKatman=null, etiketKatman=null;
+
+function temaUygula(){
+  const t=TEMALAR[temaAdi];
+  if(tabanKatman)map.removeLayer(tabanKatman);
+  if(etiketKatman)map.removeLayer(etiketKatman);
+  tabanKatman=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${t.taban}/{z}/{x}/{y}{r}.png`,
+    {attribution:'© OpenStreetMap, © CARTO',maxZoom:19}).addTo(map);
+  etiketKatman=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${t.etiket}/{z}/{x}/{y}{r}.png`,
+    {maxZoom:19,pane:"etiketler"}).addTo(map);
+  document.body.classList.toggle("koyu",temaAdi==="koyu");
+  const btn=document.getElementById("tema-btn");
+  if(btn)btn.textContent=(temaAdi==="koyu")?"☀️":"🌙";
+}
+function temaDegistir(){
+  temaAdi=(temaAdi==="koyu")?"aydinlik":"koyu";
+  localStorage.setItem("rainwater_tema",temaAdi);
+  temaUygula();
+}
+temaUygula();
+
+let aktifBolge=null, katmanlar={}, tumKatman=L.layerGroup().addTo(map);
+let musteriKatman=L.layerGroup().addTo(map);
+let seciliKonum=null;
+
+function stil(k,vurgu=false){const b=bolgeTanim[k];return{
+  color:b?b.renk:"#bbb",weight:vurgu?2.5:1,fillColor:b?b.renk:"#ddd",
+  fillOpacity:vurgu?0.5:(k?0.32:0.06),opacity:1};}
+
+const OVERPASS_SUNUCULAR=[
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter"
+];
+const sorgu=`[out:json][timeout:90];
+area["name"="İzmir"]["admin_level"="4"]->.iz;
+(relation(area.iz)["admin_level"="6"]["boundary"="administrative"];);
+out geom;`;
+const durumEl=document.getElementById("durum");
+const SINIR_CACHE_KEY="rainwater_izmir_sinirlar_v1";
+
+function osmLines(el){const c=[];(el.members||[]).forEach(m=>{
+  if(m.type==="way"&&m.geometry&&(m.role==="outer"||!m.role))
+    c.push(m.geometry.map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5)]));});return c;}
+
+// sınırları haritaya çiz (isim+çizgi listesinden)
+function sinirlariCiz(ilceler){
+  let n=0;
+  ilceler.forEach(({isim,lines})=>{
+    if(!lines||!lines.length)return;
+    const key=ilceBolge[norm(isim)];
+    const poly=L.polygon(lines,stil(key));
+    poly.bindTooltip(isim+(key?" · "+bolgeTanim[key].ad:""),{sticky:true});
+    poly.bolgeKey=key; poly.addTo(tumKatman);
+    if(key){(katmanlar[key]=katmanlar[key]||[]).push(poly);n++;}
+  });
+  durumEl.textContent=`${n} ilçe sınırı yüklendi`; durumEl.className="durum-bar yuklu";
+  try{map.fitBounds(tumKatman.getBounds().pad(0.05));}catch(e){}
+}
+
+// önce cihaz önbelleği (Overpass hız sınırına takılmamak için), yoksa internetten
+(function sinirlariYukle(){
+  try{
+    const cache=localStorage.getItem(SINIR_CACHE_KEY);
+    if(cache){ sinirlariCiz(JSON.parse(cache)); return; }
+  }catch(e){}
+  let deneme=0;
+  function dene(){
+    if(deneme>=OVERPASS_SUNUCULAR.length){
+      durumEl.innerHTML="Sınırlar yüklenemedi (internet gerekli).<br>Panel ve müşteri pinleri çalışmaya devam eder.";
+      durumEl.className="durum-bar hata"; return;
+    }
+    const url=OVERPASS_SUNUCULAR[deneme++];
+    fetch(url,{method:"POST",body:"data="+encodeURIComponent(sorgu)})
+     .then(r=>{ if(!r.ok)throw new Error("HTTP "+r.status); return r.json(); })
+     .then(data=>{
+       const ilceler=(data.elements||[])
+         .filter(el=>el.type==="relation")
+         .map(el=>({isim:(el.tags&&el.tags.name)||"", lines:osmLines(el)}))
+         .filter(x=>x.isim&&x.lines.length);
+       if(!ilceler.length)throw new Error("boş yanıt");
+       sinirlariCiz(ilceler);
+       // bir dahaki açılışlar için cihaza kaydet
+       try{localStorage.setItem(SINIR_CACHE_KEY,JSON.stringify(ilceler));}catch(e){/* kota dolarsa önbelleksiz devam */}
+     })
+     .catch(()=>dene());
+  }
+  dene();
+})();
+
+/* ---------- BÖLGE SEÇİMİ ---------- */
+// Bölgeler sekmesinde satır DIŞINDAKİ boşluğa tıklanınca 4 bölgeyi birden göster
+document.getElementById("tab-bolgeler").addEventListener("click", e=>{
+  if(e.target.closest(".bolge-satir"))return;           // satıra tıklandıysa bolgeSec halleder
+  if(e.target.closest("button,input,select,#ekip-duzenle,.ozet"))return; // etkileşimli öğeleri es geç
+  if(aktifBolge)tumBolgeler();
+});
+function bolgeSec(key){
+  aktifBolge=key; // bölgeye tıkla = yalnızca o bölgenin sınırları; boşluğa tıkla = 4 bölge
+  for(const[k,arr]of Object.entries(katmanlar))arr.forEach(p=>{
+    if(!aktifBolge){p.setStyle(stil(k));p.addTo(tumKatman);}
+    else if(k===aktifBolge){p.setStyle(stil(k,true));p.addTo(tumKatman);}
+    else tumKatman.removeLayer(p);
+  });
+  document.querySelectorAll(".bolge-satir").forEach(el=>el.classList.toggle("aktif",el.dataset.key===aktifBolge));
+  if(aktifBolge&&katmanlar[aktifBolge]){
+    try{map.fitBounds(L.featureGroup(katmanlar[aktifBolge]).getBounds().pad(0.1));}catch(e){}
+  }
+  ekipDuzenleGoster();
+  pinleriCiz(); // seçim sonrası pinlerin güncel kalmasını garanti et
+}
+// Sınır çizgilerini aç/kapa — iki sekmedeki tikler senkron çalışır
+function sinirAcKapa(acik){
+  ["sinir-tik-b","sinir-tik-m"].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=acik;});
+  if(acik){ if(!map.hasLayer(tumKatman))tumKatman.addTo(map); }
+  else { if(map.hasLayer(tumKatman))map.removeLayer(tumKatman); }
+}
+function tumBolgeler(){
+  aktifBolge=null;
+  for(const[k,arr]of Object.entries(katmanlar))arr.forEach(p=>{p.setStyle(stil(k));p.addTo(tumKatman);});
+  document.querySelectorAll(".bolge-satir").forEach(el=>el.classList.remove("aktif"));
+  document.getElementById("ekip-duzenle").innerHTML="";
+  try{map.fitBounds(tumKatman.getBounds().pad(0.05));}catch(e){}
+  bolgeListesiCiz(); pinleriCiz(); // liste işaretlerini ve pinleri tazele
+}
+
+/* ---------- BÖLGE LİSTESİ ---------- */
+function bolgeListesiCiz(){
+  const liste=document.getElementById("bolge-listesi"); liste.innerHTML="";
+  for(const[key,b]of Object.entries(bolgeTanim)){
+    const say=state.musteriler.filter(m=>m.bolge===key).length;
+    const ekip=state.ekipler[key]?("👤 "+esc(state.ekipler[key])):"— ekip atanmadı —";
+    const div=document.createElement("div");
+    div.className="bolge-satir"; div.dataset.key=key; div.style.color=b.renk;
+    // yeniden çizimde seçili bölgenin işaretini koru (aksi halde görsel/gerçek durum ayrışıyor)
+    if(typeof aktifBolge!=="undefined" && aktifBolge===key)div.classList.add("aktif");
+    div.innerHTML=`<span class="nokta" style="background:${b.renk}"></span>
+      <span><span class="ad">${b.ad}</span><span class="ekip">${ekip}</span></span>
+      <span class="sayi">${b.ilceler.length} ilçe<br>${say} müşteri</span>`;
+    div.onclick=()=>bolgeSec(key);
+    liste.appendChild(div);
+  }
+}
+function ekipDuzenleGoster(){
+  const el=document.getElementById("ekip-duzenle");
+  if(!aktifBolge){el.innerHTML="";return;}
+  const b=bolgeTanim[aktifBolge];
+  el.innerHTML=`<h2>${b.ad} — ekip ataması</h2>
+    <div class="form-grup">
+      <label>Sorumlu teknisyen/ekip</label>
+      <input id="ekip-input" value="${esc(state.ekipler[aktifBolge]||"")}" placeholder="İsim girin">
+    </div>
+    <button class="btn kucuk" onclick="ekipKaydet()">Kaydet</button>
+    <div style="font-size:11px;color:#aaa;margin-top:8px;">İlçeler: ${b.ilceler.join(", ")}</div>`;
+}
+function ekipKaydet(){
+  state.ekipler[aktifBolge]=document.getElementById("ekip-input").value.trim();
+  kaydet(); bolgeListesiCiz(); ekipDuzenleGoster();
+}
+
+/* ---------- MÜŞTERİ KONUM SEÇİMİ ---------- */
+const adresInput=document.getElementById("m-adres");
+const adresSonuc=document.getElementById("adres-sonuc");
+let mGpsMarker=null;   // müşteri ekleme sırasında haritadaki geçici (sürüklenebilir) işaret
+let adresOneriTimer=null;
+
+// Enter ile de arar, ama asıl olarak yazarken canlı öneri verir (Google Maps tarzı)
+adresInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(adresOneriTimer);adresAra();}});
+adresInput.addEventListener("input",()=>{
+  clearTimeout(adresOneriTimer);
+  const q=adresInput.value.trim();
+  if(q.length<3){adresSonuc.style.display="none";return;}
+  // debounce: yazmayı bırakınca 350ms sonra ara (Nominatim'i yormamak için)
+  adresOneriTimer=setTimeout(adresAra,350);
+});
+function adresAra(){
+  const q=adresInput.value.trim(); if(q.length<3)return;
+  adresSonuc.style.display="block"; adresSonuc.innerHTML="<div>Aranıyor…</div>";
+  // 1) Photon: bina numarası dahil daha iyi canlı öneri (İzmir'e konum yanlılığı ile)
+  fetch("https://photon.komoot.io/api/?limit=7&lang=default&lat=38.42&lon=27.14&q="+encodeURIComponent(q))
+    .then(r=>r.json())
+    .then(d=>{
+      const sonuclar=(d.features||[]).filter(f=>{
+        const pr=f.properties||{};
+        // Türkiye dışını ele; İzmir çevresine odaklan (bias zaten var)
+        return (pr.countrycode==="TR"||pr.country==="Türkiye"||pr.country==="Turkey");
+      });
+      if(!sonuclar.length)throw new Error("photon boş");
+      adresSonuc.innerHTML="";
+      sonuclar.forEach(f=>{
+        const pr=f.properties||{}, [lon,lat]=f.geometry.coordinates;
+        // Ana satır: sokak + bina no (varsa) ya da yer adı
+        const ana=[pr.street||pr.name, pr.housenumber].filter(Boolean).join(" No:");
+        const detay=[pr.district, pr.city||pr.county, pr.postcode].filter(Boolean).join(", ");
+        const tamAdres=[ana, detay].filter(Boolean).join(", ");
+        const div=document.createElement("div");
+        div.innerHTML=`<span style="font-weight:600">📍 ${esc(ana)}</span>`+
+          (detay?`<span style="color:#999;font-size:11px;display:block">${esc(detay)}</span>`:"");
+        div.onclick=()=>{ adresSonuc.style.display="none"; adresInput.value=ana; mKonumSec(lat,lon,tamAdres); };
+        adresSonuc.appendChild(div);
+      });
+    })
+    .catch(()=>{
+      // 2) Yedek: Nominatim
+      const url="https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=tr&q="+
+        encodeURIComponent(q+", İzmir");
+      fetch(url,{headers:{"Accept-Language":"tr"}}).then(r=>r.json()).then(res=>{
+        if(!res.length){adresSonuc.innerHTML="<div>Sonuç bulunamadı. Farklı yazın; bina no yoksa pini sürükleyip tam yerine koyabilirsiniz.</div>";return;}
+        adresSonuc.innerHTML="";
+        res.forEach(r=>{
+          const parcalar=r.display_name.split(",");
+          const ana=parcalar.slice(0,2).join(",");
+          const detay=parcalar.slice(2).join(",");
+          const d=document.createElement("div");
+          d.innerHTML=`<span style="font-weight:600">📍 ${esc(ana)}</span>`+(detay?`<span style="color:#999;font-size:11px;display:block">${esc(detay.trim())}</span>`:"");
+          d.onclick=()=>{ adresSonuc.style.display="none"; adresInput.value=ana; mKonumSec(+r.lat,+r.lon,r.display_name); };
+          adresSonuc.appendChild(d);
+        });
+      }).catch(()=>{adresSonuc.innerHTML="<div>Arama başarısız (internet gerekli).</div>";});
+    });
+}
+
+// Ortak: müşteri için bir konum seçildiğinde çağrılır — pin oraya "ilerler" ve sürüklenebilir olur
+function mKonumSec(lat,lon,adres){
+  seciliKonum={lat, lon, adres};
+  if(mGpsMarker)map.removeLayer(mGpsMarker);
+  // sürüklenebilir işaret (kişi konumu elle ince ayar yapabilsin)
+  mGpsMarker=L.marker([lat,lon],{draggable:true,
+    icon:L.divIcon({className:"",html:
+      `<div style="position:relative;width:30px;height:40px;">
+        <div style="position:absolute;left:0;top:0;width:30px;height:30px;background:#0F6E56;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);"></div>
+        <div style="position:absolute;left:9px;top:9px;width:12px;height:12px;background:#fff;border-radius:50%;"></div>
+      </div>`,iconSize:[30,40],iconAnchor:[15,40]})
+  }).addTo(map);
+  mGpsMarker.bindPopup("<b>Yeni müşteri konumu</b><br><span style='font-size:11px;color:#888'>Sürükleyerek ince ayar yapabilirsiniz</span>").openPopup();
+  map.setView([lat,lon],15);
+  // sürükleyince konumu ve adresi güncelle
+  mGpsMarker.on("dragend",ev=>{
+    const ll=ev.target.getLatLng();
+    seciliKonum.lat=ll.lat; seciliKonum.lon=ll.lng;
+    document.getElementById("secili-konum").innerHTML="📍 Konum güncellendi ("+ll.lat.toFixed(5)+", "+ll.lng.toFixed(5)+")";
+    // yeni koordinatın adresini getir
+    fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+ll.lat+"&lon="+ll.lng,{headers:{"Accept-Language":"tr"}})
+      .then(r=>r.json()).then(d=>{ if(d&&d.display_name){seciliKonum.adres=d.display_name;
+        document.getElementById("m-adres-duzelt").value=d.display_name; mAdresDuzeltildi();} }).catch(()=>{});
+  });
+  document.getElementById("m-adres-duzelt-grup").style.display="block";
+  document.getElementById("m-adres-duzelt").value=adres||"";
+  mAdresDuzeltildi();
+  document.getElementById("secili-konum").innerHTML="📍 Konum seçildi ("+lat.toFixed(5)+", "+lon.toFixed(5)+") · pini sürükleyebilirsiniz";
+}
+
+// Elle düzeltilen adrese göre bölgeyi yeniden belirle ve göster
+function mAdresDuzeltildi(){
+  const adres=document.getElementById("m-adres-duzelt").value;
+  if(seciliKonum)seciliKonum.adres=adres;
+  const b=bolgeBul(adres);
+  const bil=document.getElementById("m-bolge-bilgi");
+  if(b)bil.innerHTML="Otomatik bölge: <b style='color:"+bolgeTanim[b].renk+"'>"+bolgeTanim[b].ad+"</b>";
+  else bil.innerHTML="<span style='color:#993556'>Bölge otomatik belirlenemedi — adreste ilçe adı geçtiğinden emin olun.</span>";
+}
+
+// Haritadan tıklayarak müşteri konumu seç
+let mHaritaSecAktif=false;
+function mHaritaSecModu(){
+  mHaritaSecAktif=!mHaritaSecAktif;
+  // diğer harita modları açıksa kapat (çakışmasın)
+  if(mHaritaSecAktif && typeof haritaSecAktif!=="undefined" && haritaSecAktif) haritaSecModu();
+  if(mHaritaSecAktif && typeof cetvelAktif!=="undefined" && cetvelAktif) cetvelModu();
+  const ipucu=document.getElementById("m-harita-ipucu");
+  ipucu.style.display=mHaritaSecAktif?"block":"none";
+  map.getContainer().style.cursor=mHaritaSecAktif?"crosshair":"";
+}
+map.on("click", e=>{
+  if(!mHaritaSecAktif)return;
+  const {lat,lng}=e.latlng;
+  mKonumSec(lat,lng, lat.toFixed(5)+", "+lng.toFixed(5)); // önce koordinat, adresi arkadan doldur
+  mHaritaSecModu(); // modu kapat
+  // ters-geocoding
+  fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lng,
+    {headers:{"Accept-Language":"tr"}})
+   .then(r=>r.json()).then(d=>{
+     if(d&&d.display_name && seciliKonum){
+       seciliKonum.adres=d.display_name;
+       document.getElementById("m-adres-duzelt").value=d.display_name;
+       mAdresDuzeltildi();
+     }
+   }).catch(()=>{});
+});
+
+// GPS ile mevcut konumu müşteri konumu yap
+function mKonumumuAl(){
+  if(!navigator.geolocation){alert("Tarayıcınız konum servisini desteklemiyor.");return;}
+  document.getElementById("secili-konum").innerHTML="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:lat, longitude:lon}=pos.coords;
+    mKonumSec(lat,lon, lat.toFixed(5)+", "+lon.toFixed(5));
+    fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lon,
+      {headers:{"Accept-Language":"tr"}})
+     .then(r=>r.json()).then(d=>{
+       if(d&&d.display_name && seciliKonum){
+         seciliKonum.adres=d.display_name;
+         document.getElementById("m-adres-duzelt").value=d.display_name;
+         mAdresDuzeltildi();
+       }
+     }).catch(()=>{});
+  }, ()=>{
+    document.getElementById("secili-konum").innerHTML="";
+    alert("Konum alınamadı. Tarayıcıda konum iznini verin.\n\nNot: Dosyayı çift tıklayıp açtığınızda bazı tarayıcılar GPS'e izin vermez; adres arama veya haritadan seçme yöntemini kullanabilirsiniz.");
+  }, {enableHighAccuracy:true, timeout:10000});
+}
+
+function bolgeBul(adres){
+  const a=norm(adres);
+  for(const[key,b]of Object.entries(bolgeTanim))
+    for(const il of b.ilceler) if(a.includes(norm(il))) return key;
+  return null;
+}
+
+/* ---------- MÜŞTERİ EKLE ---------- */
+function musteriEkle(){
+  const isim=document.getElementById("m-isim").value.trim();
+  if(!isim){alert("Müşteri adı girin.");return;}
+  const konu=document.getElementById("m-konu").value;
+  if(!konu){alert("Lütfen bir konu seçin (Kurulum / Arıza / Bakım / Montaj).");return;}
+  if(!seciliKonum){alert("Önce bir konum seçin: adres arayın, haritadan tıklayın ya da mevcut konumu alın.");return;}
+  // elle düzeltilmiş adresi kullan
+  const adres=document.getElementById("m-adres-duzelt").value.trim()||seciliKonum.adres;
+  const bolge=bolgeBul(adres);
+  state.musteriler.push({
+    id:Date.now(), isim, tel:document.getElementById("m-tel").value.trim(),
+    konu, not:document.getElementById("m-not").value.trim(),
+    lat:seciliKonum.lat, lon:seciliKonum.lon, adres,
+    bolge, durum:"bekliyor",
+    randevu:document.getElementById("m-randevu").value||"",
+    eklenme:new Date().toISOString()
+  });
+  kaydet();
+  // formu temizle
+  document.getElementById("m-isim").value=""; document.getElementById("m-tel").value="";
+  document.getElementById("m-konu").value="";
+  document.getElementById("m-not").value=""; adresInput.value="";
+  document.getElementById("m-randevu").value="";
+  document.getElementById("m-adres-duzelt").value="";
+  document.getElementById("m-adres-duzelt-grup").style.display="none";
+  document.getElementById("m-bolge-bilgi").innerHTML="";
+  document.getElementById("secili-konum").innerHTML=""; seciliKonum=null;
+  if(mGpsMarker){map.removeLayer(mGpsMarker); mGpsMarker=null;}
+  musteriListesiCiz(); pinleriCiz(); ozetGuncelle(); bolgeListesiCiz(); refMusteriDoldur(); if(refNokta)mesafeListele();
+}
+
+/* ---------- KONU FİLTRESİ DURUMU ---------- */
+let aktifKonular=new Set(Object.keys(konuTanim)); // hepsi açık başlar
+let grupKapali=new Set(); // kapatılan grup başlıkları (liste tırnağı)
+function konuFiltreCiz(){
+  const el=document.getElementById("konu-filtre"); if(!el)return;
+  el.innerHTML="";
+  for(const[k,v]of Object.entries(konuTanim)){
+    const aktif=aktifKonular.has(k);
+    const chip=document.createElement("div");
+    chip.className="konu-chip"+(aktif?"":" pasif");
+    chip.style.borderColor=v.renk; chip.style.color=v.renk;
+    chip.innerHTML=`<span class="cnokta" style="background:${v.renk}"></span>${v.ad}`;
+    chip.onclick=()=>{ if(aktifKonular.has(k))aktifKonular.delete(k); else aktifKonular.add(k);
+      konuFiltreCiz(); pinleriCiz(); };
+    el.appendChild(chip);
+  }
+}
+
+/* ---------- MÜŞTERİ PİNLERİ ---------- */
+function pinleriCiz(){
+  musteriKatman.clearLayers();
+  const bugun=_ymd(new Date());
+  const tumIzmirNumara=(document.getElementById("tum-izmir-numara")||{}).checked;
+
+  // GÜNLÜK AİDİYET: randevusu olan randevu gününe, olmayan eklendiği güne aittir.
+  // Böylece ertelenen iş otomatik olarak yeni gününe taşınır.
+  const gunlukler=state.musteriler.filter(m=>{
+    if(m.lat==null)return false;
+    if(gunAit(m)===aktifGun)return true;
+    // bugüne bakarken ileri randevuları da göster
+    const randevuGun=(m.randevu||"").slice(0,10);
+    if(aktifGun===bugun && randevuGun && randevuGun>bugun)return true;
+    return false;
+  });
+
+  // konu filtresi uygula
+  const gosterilecek=gunlukler.filter(m=>!m.konu || aktifKonular.has(m.konu));
+
+  // NUMARALANDIRMA:
+  // - kutucuk açık: İzmir geneli, ilk kayıttan son kayda sıralı (eklenme sırası) global numara
+  // - kutucuk kapalı: her bölge kendi içinde 1,2,3... (o günün bölge sayacı)
+  let globalNo={};
+  if(tumIzmirNumara){
+    // tüm müşterileri eklenme sırasına göre sırala, global sıra numarası ata
+    const sirali=state.musteriler.slice().sort((a,b)=>(a.eklenme||a.id)>(b.eklenme||b.id)?1:-1);
+    sirali.forEach((m,i)=>{ globalNo[m.id]=i+1; });
+  }
+  const bolgeSayac={kuzey:0,guney:0,dogu:0,bati:0,yok:0};
+  // bölge içi numarayı da eklenme sırasına göre vermek için sıralı gez
+  const gosterilecekSirali=gosterilecek.slice().sort((a,b)=>(a.eklenme||a.id)>(b.eklenme||b.id)?1:-1);
+  const bolgeNo={};
+  gosterilecekSirali.forEach(m=>{ const bk=m.bolge||"yok"; bolgeSayac[bk]=(bolgeSayac[bk]||0)+1; bolgeNo[m.id]=bolgeSayac[bk]; });
+
+  gosterilecek.forEach(m=>{
+    // renk: konu filtresinde birden fazla açıksa konuya göre renklendir; değilse duruma göre
+    const konuRenkli=(aktifKonular.size>1);
+    const renk = konuRenkli && m.konu && konuTanim[m.konu] ? konuTanim[m.konu].renk : durumTanim[m.durum].renk;
+    const no = tumIzmirNumara ? (globalNo[m.id]||"") : (bolgeNo[m.id]||"");
+    const ikon=L.divIcon({className:"",html:
+      `<div style="position:relative;width:34px;height:44px;">
+        <div style="position:absolute;left:0;top:0;width:34px;height:34px;background:${renk};
+          border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+          border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);"></div>
+        <div style="position:absolute;left:0;top:2px;width:34px;height:30px;
+          display:flex;align-items:center;justify-content:center;
+          color:#fff;font-size:13px;font-weight:700;">${no}</div>
+      </div>`,
+      iconSize:[34,44],iconAnchor:[17,44],popupAnchor:[0,-40]});
+    const mk=L.marker([m.lat,m.lon],{icon:ikon});
+    const konuAd=m.konu&&konuTanim[m.konu]?konuTanim[m.konu].ad:"—";
+    mk.bindPopup(`<b>${no?"#"+no+" · ":""}${esc(m.isim)}</b><br>🔧 ${konuAd} · ${durumTanim[m.durum].ad}`+
+      (m.bolge?" · "+bolgeTanim[m.bolge].ad:"")+
+      (m.tel?"<br>📞 "+esc(m.tel):"")+(m.not?"<br>📝 "+esc(m.not):"")+
+      (m.randevu?"<br>📅 "+trTarih(m.randevu):""));
+    mk.addTo(musteriKatman);
+  });
+}
+
+/* ---------- MAĞAZA (ANA ÜS) PİNİ ---------- */
+let magazaKatman=L.layerGroup().addTo(map);
+let magazaMarker=null;
+function magazaPinCiz(){
+  magazaKatman.clearLayers();
+  const g=state.magaza; if(!g||g.lat==null)return;
+  // küçültülmüş mağaza işareti: koyu lacivert yuvarlak + ev ikonu
+  const ikon=L.divIcon({className:"",html:
+    `<div style="position:relative;width:36px;height:42px;">
+      <div style="position:absolute;left:5px;top:32px;width:26px;height:8px;
+        background:radial-gradient(ellipse at center, rgba(0,0,0,.25), transparent 70%);"></div>
+      <div style="position:absolute;left:2px;top:2px;width:32px;height:32px;
+        background:#0C447C;border-radius:50%;border:3px solid #fff;
+        box-shadow:0 3px 8px rgba(12,68,124,.5);
+        display:flex;align-items:center;justify-content:center;
+        font-size:17px;line-height:1;">🏢</div>
+    </div>`,
+    iconSize:[36,42],iconAnchor:[18,36],popupAnchor:[0,-34]});
+  magazaMarker=L.marker([g.lat,g.lon],{icon:ikon,draggable:false,zIndexOffset:1000});
+  magazaMarker.bindPopup(
+    `<b>🏢 ${g.ad}</b><br>${g.adres||""}<br>`+
+    `<span style="font-size:11px;color:#888">${g.lat.toFixed(5)}, ${g.lon.toFixed(5)}</span>`);
+  magazaMarker.addTo(magazaKatman);
+  // sürükleme bittiğinde konumu güncelle
+  magazaMarker.on("dragend", e=>{
+    const ll=e.target.getLatLng();
+    state.magaza.lat=ll.lat; state.magaza.lon=ll.lng;
+    state.magaza.adres="(elle taşındı) "+ll.lat.toFixed(5)+", "+ll.lng.toFixed(5);
+    kaydet(); magazaPinCiz(); magazaBilgiGuncelle(); if(refNokta)mesafeListele();
+  });
+}
+
+function magazaBilgiGuncelle(){
+  const g=state.magaza;
+  const adEl=document.getElementById("magaza-ad"), adrEl=document.getElementById("magaza-adres");
+  if(adEl)adEl.textContent=g.ad||"Rainwater Mağaza";
+  if(adrEl)adrEl.textContent=g.adres?g.adres.split(",").slice(0,3).join(","):(g.lat.toFixed(5)+", "+g.lon.toFixed(5));
+  refMusteriDoldur(); // mağazayı referans menüsüne de ekler
+}
+function magazaGit(){
+  if(state.magaza&&state.magaza.lat!=null){map.setView([state.magaza.lat,state.magaza.lon],14);
+    if(magazaMarker)magazaMarker.openPopup();}
+}
+
+// Mağaza taşıma modu (sürüklenebilir + haritaya tıkla)
+let magazaTasiAktif=false;
+function magazaTasiModu(){
+  magazaTasiAktif=!magazaTasiAktif;
+  const btn=document.getElementById("magaza-tasi-btn");
+  const ipucu=document.getElementById("magaza-tasi-ipucu");
+  const kaydetBtn=document.getElementById("magaza-kaydet-btn");
+  // diğer harita modlarını kapat (çakışma önleme)
+  if(magazaTasiAktif){
+    if(typeof haritaSecAktif!=="undefined"&&haritaSecAktif)haritaSecModu();
+    if(typeof mHaritaSecAktif!=="undefined"&&mHaritaSecAktif)mHaritaSecModu();
+    if(typeof cetvelAktif!=="undefined"&&cetvelAktif)cetvelModu();
+    btn.textContent="✖️ İptal"; btn.style.background="#993556";
+    ipucu.style.display="block"; kaydetBtn.style.display="block";
+    map.getContainer().style.cursor="crosshair";
+    if(magazaMarker){magazaMarker.dragging.enable();}
+    magazaGit();
+  } else {
+    btn.textContent="📌 Konumu değiştir"; btn.style.background="#BA7517";
+    ipucu.style.display="none"; kaydetBtn.style.display="none";
+    map.getContainer().style.cursor="";
+    if(magazaMarker){magazaMarker.dragging.disable();}
+  }
+}
+function magazaTasiKaydet(){
+  kaydet();
+  magazaTasiModu(); // kapat
+  // konumun adresini ters-geocoding ile netleştir
+  const g=state.magaza;
+  fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+g.lat+"&lon="+g.lon,
+    {headers:{"Accept-Language":"tr"}})
+   .then(r=>r.json()).then(d=>{
+     if(d&&d.display_name){state.magaza.adres=d.display_name; kaydet();
+       magazaPinCiz(); magazaBilgiGuncelle();}
+   }).catch(()=>{});
+  magazaBilgiGuncelle();
+  alert("Mağaza konumu kaydedildi.");
+}
+// Mağaza taşıma modunda haritaya tıklayınca da taşı
+map.on("click", e=>{
+  if(!magazaTasiAktif)return;
+  const {lat,lng}=e.latlng;
+  state.magaza.lat=lat; state.magaza.lon=lng;
+  state.magaza.adres=lat.toFixed(5)+", "+lng.toFixed(5);
+  magazaPinCiz();
+  if(magazaMarker){magazaMarker.dragging.enable();} // yeni marker'da sürüklemeyi tekrar aç
+  magazaBilgiGuncelle();
+});
+
+/* ---------- MÜŞTERİ LİSTESİ ---------- */
+/* ---------- TARİH YARDIMCILARI ---------- */
+function trTarih(iso){
+  if(!iso)return "";
+  const d=new Date(iso); if(isNaN(d))return "";
+  return d.toLocaleDateString("tr-TR",{day:"2-digit",month:"short"})+
+    " "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+}
+function ymd(d){ return _ymd(d); } // _ymd ile aynı; geriye dönük uyumluluk için
+// bir randevu tarihinin hangi zaman grubuna düştüğü
+function randevuGrubu(iso){
+  if(!iso)return {anahtar:"yok",ad:"Tarihsiz",renk:"#bbb",sira:99};
+  const d=new Date(iso), bugun=new Date();
+  const g0=ymd(bugun), gd=ymd(d);
+  const dun=new Date(bugun);dun.setDate(dun.getDate()-1);
+  const hSonu=new Date(bugun);hSonu.setDate(hSonu.getDate()+(7-hSonu.getDay()||7));
+  if(gd<g0)return {anahtar:"gecmis",ad:"Geçmiş",renk:"#993556",sira:0};
+  if(gd===g0)return {anahtar:"bugun",ad:"Bugün",renk:"#0F6E56",sira:1};
+  if(d<=hSonu)return {anahtar:"buhafta",ad:"Bu hafta",renk:"#185FA5",sira:2};
+  return {anahtar:"ileri",ad:"İleri tarih",renk:"#BA7517",sira:3};
+}
+
+/* ---------- TAKVİM ---------- */
+let takvimTarih=new Date(); // gösterilen ay
+let takvimSeciliGun=null;   // "YYYY-MM-DD"
+const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+
+function takvimAy(delta){
+  takvimTarih.setMonth(takvimTarih.getMonth()+delta);
+  takvimCiz();
+}
+// Takvim sekmesi açıksa takvimi ve seçili günü tazele (erteleme/silme sonrası)
+function takvimTazele(){
+  const sekme=document.getElementById("tab-takvim");
+  if(sekme&&sekme.classList.contains("aktif")){
+    takvimCiz();
+    if(takvimSeciliGun)takvimGunGoster(takvimSeciliGun);
+  }
+}
+function takvimCiz(){
+  const yil=takvimTarih.getFullYear(), ay=takvimTarih.getMonth();
+  document.getElementById("takvim-baslik").textContent=AYLAR[ay]+" "+yil;
+  const grid=document.getElementById("takvim-grid"); grid.innerHTML="";
+  // ayın ilk günü (Pazartesi=0 olacak şekilde)
+  const ilk=new Date(yil,ay,1);
+  let bosluk=(ilk.getDay()+6)%7; // Pzt=0
+  const gunSayisi=new Date(yil,ay+1,0).getDate();
+  const bugunStr=ymd(new Date());
+  // randevu sayısını güne göre topla
+  const gunSayac={};
+  state.musteriler.forEach(m=>{ if(m.randevu){const gd=m.randevu.slice(0,10); gunSayac[gd]=(gunSayac[gd]||0)+1;} });
+  for(let i=0;i<bosluk;i++){const c=document.createElement("div");c.className="tv-gun bos";grid.appendChild(c);}
+  for(let g=1;g<=gunSayisi;g++){
+    const gstr=yil+"-"+String(ay+1).padStart(2,"0")+"-"+String(g).padStart(2,"0");
+    const c=document.createElement("div"); c.className="tv-gun";
+    if(gstr===bugunStr)c.classList.add("bugun");
+    if(gstr===takvimSeciliGun)c.classList.add("secili");
+    const say=gunSayac[gstr]||0;
+    if(say>0)c.classList.add("dolu");
+    c.innerHTML=`${g}${say>0?`<span class="tv-sayi">${say}</span>`:""}`;
+    c.onclick=()=>{takvimSeciliGun=gstr; takvimCiz(); takvimGunGoster(gstr);};
+    grid.appendChild(c);
+  }
+}
+function takvimGunGoster(gstr){
+  const bas=document.getElementById("takvim-gun-baslik");
+  const el=document.getElementById("takvim-gun-liste");
+  const [y,ay,g]=gstr.split("-");
+  bas.textContent=g+" "+AYLAR[+ay-1]+" "+y+" randevuları";
+  // o günün sayfasına git butonu (takvim = omurga)
+  const gitBtn=document.createElement("button");
+  gitBtn.className="btn kucuk"; gitBtn.style.marginBottom="10px";
+  gitBtn.textContent="📄 Bu günün sayfasını aç";
+  gitBtn.onclick=()=>{ aktifGun=gstr; gunGezginGuncelle(); musteriListesiCiz(); pinleriCiz(); tabSec("musteriler"); };
+  const gununler=state.musteriler.filter(m=>m.randevu&&m.randevu.slice(0,10)===gstr)
+    .sort((a,b)=>a.randevu<b.randevu?-1:1);
+  el.innerHTML="";
+  el.appendChild(gitBtn);
+  if(!gununler.length){const bos=document.createElement("div");bos.className="bos-mesaj";bos.textContent="Bu gün için randevu yok.";el.appendChild(bos);return;}
+  gununler.forEach(m=>{
+    const d=durumTanim[m.durum], b=m.bolge?bolgeTanim[m.bolge]:null;
+    const saat=new Date(m.randevu).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+    const satir=document.createElement("div"); satir.className="m-satir"; satir.style.cursor="pointer";
+    satir.innerHTML=`
+      <span style="font-size:13px;font-weight:700;color:#0C447C;min-width:42px;">${saat}</span>
+      <span class="m-durum-nokta" style="background:${d.renk}"></span>
+      <span class="m-govde">
+        <span class="m-isim">${esc(m.isim)}</span>
+        <span class="m-alt">${b?b.ad:'bölgesiz'} · ${d.ad}${m.tel?' · '+esc(m.tel):''}</span>
+      </span>
+      <button class="m-ikon" title="Düzenle" onclick="event.stopPropagation();musteriDuzenle(${m.id})">✎</button>
+      <button class="m-ikon sil" title="Sil" onclick="event.stopPropagation();musteriSil(${m.id})">×</button>`;
+    satir.onclick=()=>{if(m.lat){map.setView([m.lat,m.lon],15);}};
+    el.appendChild(satir);
+  });
+}
+
+function musteriListesiCiz(){
+  const el=document.getElementById("musteri-listesi");
+  const grupModu=(document.getElementById("musteri-grup")||{}).value||"durum";
+  const filtre=(document.getElementById("musteri-filtre")||{}).value||"hepsi";
+
+  // AKTİF GÜNÜN SAYFASI — aidiyet kuralı: randevusu olan randevu gününe,
+  // olmayan eklendiği güne aittir (erteleme otomatik taşınır).
+  const gun=aktifGun; // "YYYY-MM-DD"
+  let liste=state.musteriler.filter(m=>gunAit(m)===gun).reverse();
+  if(filtre!=="hepsi")liste=liste.filter(m=>m.durum===filtre);
+
+  // ileri tarihli randevular (sadece bugüne bakarken, ayrı bölümde)
+  // ana listede zaten görünenleri (bugün eklenenler) tekrar etme
+  const bugunMu=(gun===ymd(new Date()));
+  let ileriRandevular=[];
+  if(bugunMu){
+    const listeIdleri=new Set(liste.map(m=>m.id));
+    ileriRandevular=state.musteriler.filter(m=>{
+      const rg=(m.randevu||"").slice(0,10);
+      return rg && rg>gun && !listeIdleri.has(m.id);
+    }).sort((a,b)=>a.randevu<b.randevu?-1:1);
+    if(filtre!=="hepsi")ileriRandevular=ileriRandevular.filter(m=>m.durum===filtre);
+  }
+
+  if(!liste.length && !ileriRandevular.length){
+    el.innerHTML='<div class="bos-mesaj">'+(bugunMu?"Bugün için henüz müşteri/randevu yok.":"Bu güne ait kayıt yok.")+'</div>';
+    return;
+  }
+  el.innerHTML="";
+
+  // minimal tek satır müşteri elemanı üretici
+  function satirYap(m){
+    const d=durumTanim[m.durum], b=m.bolge?bolgeTanim[m.bolge]:null;
+    const k=m.konu&&konuTanim[m.konu]?konuTanim[m.konu]:null;
+    const rand=m.randevu?trTarih(m.randevu):"";
+    const satir=document.createElement("div"); satir.className="m-satir";
+    satir.innerHTML=`
+      <span class="m-durum-nokta" style="background:${d.renk}" title="${d.ad}"></span>
+      <span class="m-govde">
+        <span class="m-isim">${esc(m.isim)}${rand?` <span class="m-randevu">📅 ${rand}</span>`:""}</span>
+        <span class="m-alt">${k?`<span style="color:${k.renk};font-weight:600">${k.ad}</span> · `:""}${b?b.ad:'bölgesiz'}${m.tel?' · '+esc(m.tel):''}</span>
+      </span>
+      <button class="m-ikon" title="Randevuyu ertele" onclick="event.stopPropagation();randevuErtele(${m.id})">⏭</button>
+      <button class="m-ikon" title="Düzenle" onclick="event.stopPropagation();musteriDuzenle(${m.id})">✎</button>
+      <button class="m-ikon sil" title="Sil" onclick="event.stopPropagation();musteriSil(${m.id})">×</button>`;
+    satir.onclick=()=>{if(m.lat){map.setView([m.lat,m.lon],15);
+      pinleriCiz();
+      musteriKatman.eachLayer(l=>{
+        const ll=l.getLatLng&&l.getLatLng();
+        if(ll&&Math.abs(ll.lat-m.lat)<1e-6&&Math.abs(ll.lng-m.lon)<1e-6)l.openPopup();
+      });
+    }};
+    return satir;
+  }
+  function grupCiz(ad,renk,uyeler){
+    if(!uyeler.length)return;
+    const kapali=grupKapali.has(ad);
+    const bas=document.createElement("div"); bas.className="m-grup-baslik";
+    bas.style.cursor="pointer";
+    bas.innerHTML=`<span class="m-grup-ok">${kapali?"▸":"▾"}</span><span class="m-grup-nokta" style="background:${renk}"></span>
+      ${ad} <span class="m-grup-sayi">${uyeler.length}</span>`;
+    el.appendChild(bas);
+    // satırları bir kapsayıcıya koy: başlığa tıklayınca gizle/aç
+    const kutu=document.createElement("div");
+    if(kapali)kutu.style.display="none";
+    uyeler.forEach(m=>kutu.appendChild(satirYap(m)));
+    el.appendChild(kutu);
+    bas.onclick=()=>{
+      if(grupKapali.has(ad))grupKapali.delete(ad); else grupKapali.add(ad);
+      const acik=!grupKapali.has(ad);
+      kutu.style.display=acik?"":"none";
+      bas.querySelector(".m-grup-ok").textContent=acik?"▾":"▸";
+    };
+  }
+  function ileriBolum(){
+    if(!ileriRandevular.length)return;
+    const bas=document.createElement("div"); bas.className="ileri-randevu-baslik";
+    bas.innerHTML=`📅 İleri tarihli randevular <span class="m-grup-sayi" style="color:#BA7517;background:#faeeda">${ileriRandevular.length}</span>`;
+    el.appendChild(bas);
+    ileriRandevular.forEach(m=>{
+      const satir=satirYap(m);
+      // ileri randevularda tarihi belirginleştir
+      el.appendChild(satir);
+    });
+  }
+
+  if(liste.length){
+    if(grupModu==="liste"){
+      liste.forEach(m=>el.appendChild(satirYap(m)));
+    } else if(grupModu==="yeni"){
+      liste.slice().sort((a,b)=>(b.eklenme||b.id)>(a.eklenme||a.id)?1:-1)
+        .forEach(m=>el.appendChild(satirYap(m)));
+    } else if(grupModu==="randevu"){
+      const gruplar={};
+      liste.forEach(m=>{const g=randevuGrubu(m.randevu);(gruplar[g.anahtar]=gruplar[g.anahtar]||{g,uyeler:[]}).uyeler.push(m);});
+      Object.values(gruplar).sort((a,b)=>a.g.sira-b.g.sira).forEach(({g,uyeler})=>{
+        uyeler.sort((a,b)=>(a.randevu||"9")<(b.randevu||"9")?-1:1);
+        grupCiz(g.ad,g.renk,uyeler);
+      });
+    } else {
+      let gruplar;
+      if(grupModu==="durum"){
+        gruplar=Object.entries(durumTanim).map(([k,v])=>({ad:v.ad, renk:v.renk, uyeler:liste.filter(m=>m.durum===k)}));
+      } else if(grupModu==="konu"){
+        gruplar=Object.entries(konuTanim).map(([k,v])=>({ad:v.ad, renk:v.renk, uyeler:liste.filter(m=>m.konu===k)}));
+        const konusuz=liste.filter(m=>!m.konu||!konuTanim[m.konu]);
+        if(konusuz.length)gruplar.push({ad:"Konu belirtilmemiş",renk:"#999",uyeler:konusuz});
+      } else {
+        gruplar=Object.entries(bolgeTanim).map(([k,v])=>({ad:v.ad, renk:v.renk, uyeler:liste.filter(m=>m.bolge===k)}));
+        const bolgesiz=liste.filter(m=>!m.bolge);
+        if(bolgesiz.length)gruplar.push({ad:"Bölgesiz",renk:"#999",uyeler:bolgesiz});
+      }
+      gruplar.forEach(g=>grupCiz(g.ad,g.renk,g.uyeler));
+    }
+  } else if(bugunMu){
+    el.innerHTML='<div class="bos-mesaj">Bugün için henüz müşteri/randevu yok.</div>';
+  }
+
+  ileriBolum();
+}
+
+function musteriSil(id){
+  if(!confirm("Bu müşteriyi silmek istediğinize emin misiniz?"))return;
+  state.musteriler=state.musteriler.filter(x=>x.id!==id);
+  kaydet();musteriListesiCiz();pinleriCiz();ozetGuncelle();bolgeListesiCiz();refMusteriDoldur();if(refNokta)mesafeListele();
+  takvimTazele();
+}
+
+/* ---------- MÜŞTERİ DÜZENLE (modal) ---------- */
+let duzenlenenId=null;
+function musteriDuzenle(id){
+  const m=state.musteriler.find(x=>x.id===id); if(!m)return;
+  duzenlenenId=id;
+  document.getElementById("d-isim").value=m.isim||"";
+  document.getElementById("d-tel").value=m.tel||"";
+  document.getElementById("d-konu").value=m.konu||"kurulum";
+  document.getElementById("d-not").value=m.not||"";
+  document.getElementById("d-randevu").value=m.randevu||"";
+  document.getElementById("d-adres").value=m.adres||"";
+  // durum butonları
+  const dbox=document.getElementById("d-durum"); dbox.innerHTML="";
+  for(const[dk,dv]of Object.entries(durumTanim)){
+    const btn=document.createElement("button");
+    btn.className="durum-btn"+(m.durum===dk?" aktif":"");
+    btn.style.cssText=m.durum===dk?("background:"+dv.renk):"";
+    btn.textContent=dv.ad;
+    btn.onclick=()=>{document.getElementById("d-durum").querySelectorAll("button").forEach(b=>{b.className="durum-btn";b.style.cssText="";});
+      btn.className="durum-btn aktif"; btn.style.cssText="background:"+dv.renk; dbox.dataset.secili=dk;};
+    dbox.appendChild(btn);
+  }
+  dbox.dataset.secili=m.durum;
+  document.getElementById("duzenle-modal").style.display="flex";
+}
+function duzenleKaydet(){
+  const m=state.musteriler.find(x=>x.id===duzenlenenId); if(!m)return;
+  m.isim=document.getElementById("d-isim").value.trim()||m.isim;
+  m.tel=document.getElementById("d-tel").value.trim();
+  m.konu=document.getElementById("d-konu").value||m.konu;
+  m.not=document.getElementById("d-not").value.trim();
+  m.randevu=document.getElementById("d-randevu").value||"";
+  const yeniAdres=document.getElementById("d-adres").value.trim();
+  if(yeniAdres!==m.adres){ m.adres=yeniAdres; const yb=bolgeBul(yeniAdres); if(yb)m.bolge=yb; }
+  m.durum=document.getElementById("d-durum").dataset.secili||m.durum;
+  kaydet(); duzenleKapat();
+  musteriListesiCiz();pinleriCiz();ozetGuncelle();bolgeListesiCiz();refMusteriDoldur();if(refNokta)mesafeListele();
+  takvimTazele();
+}
+function duzenleKapat(){document.getElementById("duzenle-modal").style.display="none"; duzenlenenId=null;}
+function modaldanSil(){
+  if(duzenlenenId==null)return;
+  const id=duzenlenenId; duzenleKapat(); musteriSil(id);
+}
+// Ertele: düzenleme penceresini açıp randevu alanına odaklan.
+// Yeni tarih kaydedilince müşteri otomatik o günün sayfasına ve takvime taşınır.
+function randevuErtele(id){
+  musteriDuzenle(id);
+  const r=document.getElementById("d-randevu");
+  setTimeout(()=>{ r.focus(); try{r.showPicker&&r.showPicker();}catch(e){} }, 100);
+}
+function duzenleKonumHaritadan(){
+  // modalı kapatıp haritadan yeni konum seçtir
+  if(duzenlenenId==null)return;
+  const id=duzenlenenId; duzenleKapat();
+  alert("Haritada yeni konuma tıklayın.");
+  const secim=e=>{
+    const {lat,lng}=e.latlng;
+    const m=state.musteriler.find(x=>x.id===id);
+    if(m){m.lat=lat;m.lon=lng;m.adres=lat.toFixed(5)+", "+lng.toFixed(5);
+      fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lng,{headers:{"Accept-Language":"tr"}})
+        .then(r=>r.json()).then(d=>{if(d&&d.display_name){m.adres=d.display_name;const yb=bolgeBul(d.display_name);if(yb)m.bolge=yb;kaydet();musteriListesiCiz();pinleriCiz();bolgeListesiCiz();}}).catch(()=>{});
+      kaydet();pinleriCiz();musteriListesiCiz();bolgeListesiCiz();
+    }
+    map.off("click",secim); map.getContainer().style.cursor="";
+  };
+  map.getContainer().style.cursor="crosshair";
+  map.on("click",secim);
+}
+
+/* ---------- ÖZET ---------- */
+function ozetGuncelle(){
+  document.getElementById("oz-musteri").textContent=state.musteriler.length;
+  document.getElementById("oz-bekleyen").textContent=state.musteriler.filter(m=>m.durum==="bekliyor").length;
+  document.getElementById("oz-tamam").textContent=state.musteriler.filter(m=>m.durum==="tamam").length;
+}
+
+/* ============================================================
+   MESAFE & ROTA — SADE SÜRÜM
+   "Nereden → Nereye" + tek tık günün rotası
+   ============================================================ */
+function havKm(lat1,lon1,lat2,lon2){
+  const R=6371, rad=Math.PI/180;
+  const dLat=(lat2-lat1)*rad, dLon=(lon2-lon1)*rad;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function mesafe(a,b){const dx=a.lat-b.lat,dy=a.lon-b.lon;return Math.sqrt(dx*dx+dy*dy);}
+
+// Eski sürümle uyumluluk (başka fonksiyonlar çağırıyor):
+let refNokta=null;
+function mesafeListele(){}
+function refMusteriDoldur(){ abSecleriDoldur(); }
+
+/* ---- A/B nokta seçimi ---- */
+let abNokta={A:null,B:null};       // {ad,lat,lon}
+let abHaritaTaraf=null;            // 'A' | 'B' | null (haritadan seçme modu)
+let abCizgi=null, abIsaretler=[];
+
+function abSecleriDoldur(){
+  ["ab-nereden","ab-nereye"].forEach((id,idx)=>{
+    const sel=document.getElementById(id); if(!sel)return;
+    const onceki=sel.value;
+    sel.innerHTML="";
+    const taraf=idx===0?"A":"B";
+    const ekle=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);};
+    ekle("","— seçin —");
+    ekle("gps","📍 Mevcut konumum");
+    if(state.magaza&&state.magaza.lat!=null)ekle("magaza","🏢 "+state.magaza.ad);
+    state.musteriler.filter(m=>m.lat!=null).forEach(m=>ekle("m:"+m.id,m.isim));
+    ekle("adres","✏️ Adres yaz…");
+    if(abNokta[taraf]&&abNokta[taraf].haritadan)ekle("harita","🗺️ "+abNokta[taraf].ad);
+    sel.value=onceki||"";
+    sel.onchange=()=>abSecim(taraf,sel.value);
+  });
+}
+function abSecim(taraf,deger){
+  const bilgi=document.getElementById(taraf==="A"?"ab-a-bilgi":"ab-b-bilgi");
+  const adresKutu=document.getElementById("ab-adres-"+taraf);
+  if(adresKutu)adresKutu.style.display=(deger==="adres")?"block":"none";
+  if(!deger){abNokta[taraf]=null;bilgi.textContent="";return;}
+  if(deger==="adres"){
+    bilgi.textContent="";
+    const inp=document.getElementById("ab-adres-input-"+taraf);
+    if(inp)setTimeout(()=>inp.focus(),50);
+    return;
+  }
+  if(deger==="gps"){
+    bilgi.textContent="Konum alınıyor…";
+    if(!navigator.geolocation){bilgi.textContent="Tarayıcı konum desteklemiyor.";return;}
+    navigator.geolocation.getCurrentPosition(pos=>{
+      abNokta[taraf]={ad:"Mevcut konumum",lat:pos.coords.latitude,lon:pos.coords.longitude};
+      bilgi.textContent="📍 Konum alındı."; abIsaretGuncelle();
+    },()=>{bilgi.textContent="Konum alınamadı — izin verin ya da 🗺️ ile haritadan seçin.";},
+    {enableHighAccuracy:true,timeout:10000});
+  } else if(deger==="magaza"){
+    abNokta[taraf]={ad:state.magaza.ad,lat:state.magaza.lat,lon:state.magaza.lon};
+    bilgi.textContent=""; abIsaretGuncelle();
+  } else if(deger.startsWith("m:")){
+    const m=state.musteriler.find(x=>x.id===+deger.slice(2));
+    if(m){abNokta[taraf]={ad:m.isim,lat:m.lat,lon:m.lon};bilgi.textContent="";abIsaretGuncelle();}
+  }
+}
+function abHaritadan(taraf){
+  // diğer modları kapat
+  if(typeof mHaritaSecAktif!=="undefined"&&mHaritaSecAktif)mHaritaSecModu();
+  abHaritaTaraf=(abHaritaTaraf===taraf)?null:taraf;
+  document.getElementById("ab-ipucu").style.display=abHaritaTaraf?"block":"none";
+  map.getContainer().style.cursor=abHaritaTaraf?"crosshair":"";
+}
+map.on("click", e=>{
+  if(!abHaritaTaraf)return;
+  const {lat,lng}=e.latlng, taraf=abHaritaTaraf;
+  abNokta[taraf]={ad:"Haritadan nokta",lat,lon:lng,haritadan:true};
+  abHaritadan(taraf); // modu kapat
+  // adres bul (arkadan)
+  fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+lat+"&lon="+lng,{headers:{"Accept-Language":"tr"}})
+    .then(r=>r.json()).then(d=>{if(d&&d.display_name){abNokta[taraf].ad=d.display_name.split(",").slice(0,2).join(",");abSecleriDoldur();
+      document.getElementById(taraf==="A"?"ab-nereden":"ab-nereye").value="harita";}}).catch(()=>{});
+  abSecleriDoldur();
+  document.getElementById(taraf==="A"?"ab-nereden":"ab-nereye").value="harita";
+  abIsaretGuncelle();
+});
+/* ---- A/B elle adres: Photon canlı öneri ---- */
+let abAdresTimer={A:null,B:null};
+["A","B"].forEach(taraf=>{
+  const inp=document.getElementById("ab-adres-input-"+taraf);
+  const kutu=document.getElementById("ab-adres-sonuc-"+taraf);
+  if(!inp)return;
+  inp.addEventListener("input",()=>{
+    clearTimeout(abAdresTimer[taraf]);
+    const q=inp.value.trim();
+    if(q.length<3){kutu.style.display="none";return;}
+    abAdresTimer[taraf]=setTimeout(()=>abAdresAra(taraf,q),350);
+  });
+});
+function abAdresAra(taraf,q){
+  const kutu=document.getElementById("ab-adres-sonuc-"+taraf);
+  kutu.style.display="block"; kutu.innerHTML="<div>Aranıyor…</div>";
+  fetch("https://photon.komoot.io/api/?limit=6&lang=default&lat=38.42&lon=27.14&q="+encodeURIComponent(q))
+    .then(r=>r.json()).then(d=>{
+      const sonuclar=(d.features||[]).filter(f=>{const pr=f.properties||{};
+        return pr.countrycode==="TR"||pr.country==="Türkiye"||pr.country==="Turkey";});
+      if(!sonuclar.length){kutu.innerHTML="<div>Sonuç yok. Farklı yazın.</div>";return;}
+      kutu.innerHTML="";
+      sonuclar.forEach(f=>{
+        const pr=f.properties||{}, [lon,lat]=f.geometry.coordinates;
+        const ana=[pr.street||pr.name, pr.housenumber].filter(Boolean).join(" No:");
+        const detay=[pr.district, pr.city||pr.county].filter(Boolean).join(", ");
+        const div=document.createElement("div");
+        div.innerHTML=`<span style="font-weight:600">📍 ${esc(ana)}</span>`+
+          (detay?`<span style="color:#999;font-size:11px;display:block">${esc(detay)}</span>`:"");
+        div.onclick=()=>{
+          kutu.style.display="none";
+          document.getElementById("ab-adres-input-"+taraf).value=ana;
+          abNokta[taraf]={ad:ana,lat,lon};
+          document.getElementById(taraf==="A"?"ab-a-bilgi":"ab-b-bilgi").textContent="📍 "+ana;
+          abIsaretGuncelle();
+        };
+        kutu.appendChild(div);
+      });
+    }).catch(()=>{kutu.innerHTML="<div>Arama başarısız (internet gerekli).</div>";});
+}
+
+function abIsaretGuncelle(){
+  abIsaretler.forEach(i=>map.removeLayer(i)); abIsaretler=[];
+  [["A","#0F6E56"],["B","#993556"]].forEach(([t,renk])=>{
+    const n=abNokta[t]; if(!n)return;
+    const mk=L.circleMarker([n.lat,n.lon],{radius:9,color:renk,fillColor:renk,fillOpacity:.9,weight:3})
+      .addTo(map).bindTooltip(t==="A"?"Nereden":"Nereye");
+    abIsaretler.push(mk);
+  });
+}
+
+/* ---- Mesafe hesapla (tek buton) ---- */
+async function abHesapla(){
+  const el=document.getElementById("ab-sonuc");
+  const A=abNokta.A, B=abNokta.B;
+  if(!A||!B){el.innerHTML='<div class="bos-mesaj">Önce Nereden ve Nereye seçin.</div>';return;}
+  const kus=havKm(A.lat,A.lon,B.lat,B.lon);
+  el.innerHTML=`<div style="background:#eef4fb;border:1px solid #0C447C;border-radius:10px;padding:12px;">
+    <div style="font-size:12px;color:#0C447C;font-weight:600;">${esc(A.ad)} → ${esc(B.ad)}</div>
+    <div style="font-size:20px;font-weight:700;color:#0C447C;margin-top:4px;" id="ab-km">hesaplanıyor…</div>
+    <div style="font-size:12px;color:#888;">kuş uçuşu ${kus.toFixed(1)} km</div>
+  </div>`;
+  // çizgiyi temizle, düz çizgi ile başla
+  if(abCizgi)map.removeLayer(abCizgi);
+  abCizgi=L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:"#0C447C",weight:3,dashArray:"6 6"}).addTo(map);
+  try{map.fitBounds(abCizgi.getBounds().pad(0.2));}catch(e){}
+  abIsaretGuncelle();
+  // karayolu: OSRM (gerçek yol geometrisiyle)
+  try{
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${A.lon},${A.lat};${B.lon},${B.lat}?overview=full&geometries=geojson`);
+    const d=await r.json();
+    if(d.routes&&d.routes[0]){
+      const km=(d.routes[0].distance/1000).toFixed(1), dk=Math.round(d.routes[0].duration/60);
+      document.getElementById("ab-km").innerHTML=`🚗 ${km} km · ~${dk} dk`;
+      // gerçek yol çizgisi
+      if(abCizgi)map.removeLayer(abCizgi);
+      const coords=d.routes[0].geometry.coordinates.map(([lon,lat])=>[lat,lon]);
+      abCizgi=L.polyline(coords,{color:"#0C447C",weight:4}).addTo(map);
+      try{map.fitBounds(abCizgi.getBounds().pad(0.15));}catch(e){}
+    } else document.getElementById("ab-km").textContent="Karayolu bulunamadı · kuş uçuşu "+kus.toFixed(1)+" km";
+  }catch(e){
+    document.getElementById("ab-km").textContent="Karayolu alınamadı (internet) · kuş uçuşu "+kus.toFixed(1)+" km";
+  }
+}
+
+/* ---- Günün rotası: 1-4 servise bölünebilir, manuel düzenlenebilir ---- */
+let rotaLines=[];                      // haritadaki rota çizgileri
+let rotaPlan=null;                     // {n, baslangic:{lat,lon,ad,ikon}, rotalar:[[id,..],..], otomatik:[[id,..],..]}
+const ROTA_RENK=["#0C447C","#0F6E56","#BA7517","#8E44AD"];
+
+function gunAit(m){
+  // GÜNLÜK AİDİYET KURALI: randevusu olan müşteri randevu gününe aittir;
+  // randevusu olmayan, eklendiği güne aittir.
+  if(m.randevu)return m.randevu.slice(0,10);
+  return (m.eklenme||"").slice(0,10)||(m.id?_ymd(new Date(m.id)):"");
+}
+
+// basit k-means: işleri coğrafi yakınlığa göre n kümeye ayır
+function kumele(noktalar,n){
+  if(n<=1||noktalar.length<=n)
+    return n<=1?[noktalar]:noktalar.map(x=>[x]);
+  // başlangıç merkezleri: boylama göre sıralayıp eşit aralıklı seç
+  const sirali=noktalar.slice().sort((a,b)=>a.lon-b.lon);
+  let merkez=[];
+  for(let i=0;i<n;i++)merkez.push({lat:sirali[Math.floor(i*(sirali.length-1)/(n-1))].lat,
+                                   lon:sirali[Math.floor(i*(sirali.length-1)/(n-1))].lon});
+  let kumeler;
+  for(let iter=0;iter<10;iter++){
+    kumeler=Array.from({length:n},()=>[]);
+    noktalar.forEach(m=>{
+      let ei=0,em=Infinity;
+      merkez.forEach((c,i)=>{const d=(m.lat-c.lat)**2+(m.lon-c.lon)**2;if(d<em){em=d;ei=i;}});
+      kumeler[ei].push(m);
+    });
+    merkez=kumeler.map((k,i)=>k.length?{lat:k.reduce((s,m)=>s+m.lat,0)/k.length,
+                                        lon:k.reduce((s,m)=>s+m.lon,0)/k.length}:merkez[i]);
+  }
+  return kumeler.filter(k=>k.length);
+}
+function enYakinSira(bas,uyeler){
+  const kalan=uyeler.slice(), sirali=[]; let son=bas;
+  while(kalan.length){
+    let ei=0,em=Infinity;
+    kalan.forEach((m,i)=>{const d=mesafe(son,m);if(d<em){em=d;ei=i;}});
+    son=kalan.splice(ei,1)[0]; sirali.push(son);
+  }
+  return sirali;
+}
+
+function gunRotasi(){
+  const el=document.getElementById("rota-sonuc");
+  const n=+(document.getElementById("rota-servis-sayisi")||{value:1}).value||1;
+  let liste=state.musteriler.filter(m=>m.lat!=null&&gunAit(m)===aktifGun&&m.durum!=="iptal");
+  if(!liste.length){el.innerHTML='<div class="bos-mesaj">Görüntülenen günde iş yok. Müşteriler sekmesinden gün seçebilirsiniz.</div>';return;}
+  // başlangıç
+  let bas, basAd, basIkon;
+  if(abNokta.A){bas={lat:abNokta.A.lat,lon:abNokta.A.lon};basAd=abNokta.A.ad;basIkon="📍";}
+  else if(state.magaza&&state.magaza.lat!=null){bas={lat:state.magaza.lat,lon:state.magaza.lon};basAd=state.magaza.ad;basIkon="🏢";}
+  else {bas={lat:liste[0].lat,lon:liste[0].lon};basAd=liste[0].isim;basIkon="1";}
+  // kümele + her servisi sırala
+  const kumeler=kumele(liste,n);
+  const rotalar=kumeler.map(k=>enYakinSira(bas,k).map(m=>m.id));
+  rotaPlan={n:rotalar.length, baslangic:{...bas,ad:basAd,ikon:basIkon},
+            rotalar, otomatik:rotalar.map(r=>r.slice())};
+  rotaCiz();
+}
+
+function rotaCiz(){
+  if(!rotaPlan)return;
+  const el=document.getElementById("rota-sonuc");
+  const {baslangic,rotalar}=rotaPlan;
+  const degisti=JSON.stringify(rotalar)!==JSON.stringify(rotaPlan.otomatik);
+  let html="";
+  html+=`<div class="rota-item" style="background:#eef4fb;border:1px solid #0C447C;margin-bottom:8px;"><span class="rota-num" style="background:#0C447C">${rotaPlan.baslangic.ikon}</span>
+    <span>${esc(baslangic.ad)}<br><span style="font-size:11px;color:#0C447C">Ortak başlangıç</span></span></div>`;
+  rotalar.forEach((rota,ri)=>{
+    const renk=ROTA_RENK[ri%ROTA_RENK.length];
+    html+=`<div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:${renk};margin:10px 0 4px;display:flex;align-items:center;gap:6px;">
+      <span style="width:10px;height:10px;border-radius:3px;background:${renk};display:inline-block"></span>
+      Servis ${ri+1} <span id="rota-ozet-${ri}" style="font-weight:600;color:#888;text-transform:none;letter-spacing:0">· hesaplanıyor…</span></div>
+    <div class="rota-liste">`;
+    rota.forEach((id,i)=>{
+      const m=state.musteriler.find(x=>x.id===id); if(!m)return;
+      const b=m.bolge&&bolgeTanim[m.bolge]?bolgeTanim[m.bolge]:null;
+      html+=`<div class="rota-item"><span class="rota-num" style="background:${renk}">${i+1}</span>
+        <span style="flex:1">${esc(m.isim)}<br><span style="font-size:11px;color:#999">${b?b.ad+" · ":""}${durumTanim[m.durum].ad}</span></span>
+        <span style="display:flex;gap:2px;flex-shrink:0">
+          <button class="m-ikon" title="Yukarı" onclick="rotaOynat(${ri},${i},-1)">↑</button>
+          <button class="m-ikon" title="Aşağı" onclick="rotaOynat(${ri},${i},1)">↓</button>
+          ${rotalar.length>1?`<button class="m-ikon" title="Sonraki servise taşı" onclick="rotaServisTasi(${ri},${i})">⇄</button>`:""}
+        </span></div>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`<div style="display:flex;gap:6px;margin-top:10px;">
+    ${degisti?`<button class="btn kucuk" style="flex:1;background:#BA7517" onclick="rotaOtomatikDon()">↺ Otomatiğe dön</button>`:""}
+    <button class="btn kucuk" style="flex:1;background:#888" onclick="rotaTemizle()">Temizle</button>
+  </div>`;
+  el.innerHTML=html;
+  document.getElementById("rota-temizle-btn").style.display="none";
+  rotaHaritaCiz();
+}
+
+async function rotaHaritaCiz(){
+  rotaLines.forEach(l=>map.removeLayer(l)); rotaLines=[];
+  const {baslangic,rotalar}=rotaPlan;
+  const hepsi=[];
+  rotalar.forEach((rota,ri)=>{
+    const renk=ROTA_RENK[ri%ROTA_RENK.length];
+    const noktalar=[[baslangic.lat,baslangic.lon],
+      ...rota.map(id=>{const m=state.musteriler.find(x=>x.id===id);return m?[m.lat,m.lon]:null;}).filter(Boolean)];
+    hepsi.push(...noktalar);
+    const cizgi=L.polyline(noktalar,{color:renk,weight:3,dashArray:"6 6"}).addTo(map);
+    rotaLines.push(cizgi);
+    // kuş uçuşu özet
+    let km=0;for(let i=1;i<noktalar.length;i++)km+=havKm(noktalar[i-1][0],noktalar[i-1][1],noktalar[i][0],noktalar[i][1]);
+    const oz=document.getElementById("rota-ozet-"+ri);
+    if(oz)oz.textContent="· "+rota.length+" iş · ~"+km.toFixed(1)+" km";
+    // OSRM gerçek yol (arka planda, servis başına)
+    (async()=>{
+      try{
+        const wp=noktalar.map(([lat,lon])=>lon+","+lat).join(";");
+        const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${wp}?overview=full&geometries=geojson`);
+        const d=await r.json();
+        if(d.routes&&d.routes[0]){
+          const rkm=(d.routes[0].distance/1000).toFixed(1), rdk=Math.round(d.routes[0].duration/60);
+          if(oz)oz.textContent="· "+rota.length+" iş · 🚗 "+rkm+" km · ~"+rdk+" dk";
+          map.removeLayer(cizgi);
+          const idx=rotaLines.indexOf(cizgi); if(idx>-1)rotaLines.splice(idx,1);
+          const yeni=L.polyline(d.routes[0].geometry.coordinates.map(([lon,lat])=>[lat,lon]),
+            {color:renk,weight:4}).addTo(map);
+          rotaLines.push(yeni);
+        }
+      }catch(e){/* kuş uçuşu kalır */}
+    })();
+  });
+  if(hepsi.length>1){try{map.fitBounds(L.latLngBounds(hepsi).pad(0.12));}catch(e){}}
+}
+
+/* rota manuel düzenleme */
+function rotaOynat(ri,i,yon){
+  const r=rotaPlan.rotalar[ri], j=i+yon;
+  if(j<0||j>=r.length)return;
+  [r[i],r[j]]=[r[j],r[i]];
+  rotaCiz();
+}
+function rotaServisTasi(ri,i){
+  const hedef=(ri+1)%rotaPlan.rotalar.length;
+  const [id]=rotaPlan.rotalar[ri].splice(i,1);
+  rotaPlan.rotalar[hedef].push(id);
+  rotaCiz();
+}
+function rotaOtomatikDon(){
+  rotaPlan.rotalar=rotaPlan.otomatik.map(r=>r.slice());
+  rotaCiz();
+}
+function rotaTemizle(){
+  rotaLines.forEach(l=>map.removeLayer(l)); rotaLines=[];
+  rotaPlan=null;
+  if(abCizgi){map.removeLayer(abCizgi);abCizgi=null;}
+  abIsaretler.forEach(i=>map.removeLayer(i)); abIsaretler=[];
+  document.getElementById("rota-sonuc").innerHTML="";
+  document.getElementById("ab-sonuc").innerHTML="";
+  document.getElementById("rota-temizle-btn").style.display="none";
+}
+
+/* ---------- SEKMELER ---------- */
+function tabSec(t){
+  document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("aktif",el.dataset.tab===t));
+  document.querySelectorAll(".tab-icerik").forEach(el=>el.classList.remove("aktif"));
+  document.getElementById("tab-"+t).classList.add("aktif");
+  if(t==="takvim")takvimCiz();
+}
+
+/* ---------- YEDEK ---------- */
+function disaAktar(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="rainwater_saha_yedek_"+new Date().toISOString().slice(0,10)+".json";
+  a.click();
+}
+
+/* ---------- BAŞLAT ---------- */
+bolgeListesiCiz(); musteriListesiCiz(); pinleriCiz(); ozetGuncelle(); magazaPinCiz(); magazaBilgiGuncelle(); refMusteriDoldur(); gunGezginGuncelle(); konuFiltreCiz();
+
+/* ---------- Adres önerileri: dışarı tıklanınca kapat ---------- */
+document.addEventListener("click", e=>{
+  const mSonuc=document.getElementById("adres-sonuc");
+  const rSonuc=document.getElementById("ref-arama-sonuc");
+  if(mSonuc && !mSonuc.contains(e.target) && e.target.id!=="m-adres") mSonuc.style.display="none";
+  ["A","B"].forEach(t=>{
+    const k=document.getElementById("ab-adres-sonuc-"+t);
+    if(k && !k.contains(e.target) && e.target.id!=="ab-adres-input-"+t) k.style.display="none";
+  });
+  if(rSonuc && !rSonuc.contains(e.target) && e.target.id!=="ref-arama") rSonuc.style.display="none";
+});
+
+/* ---------- PWA: service worker kaydı ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{/* sw yoksa uygulama yine çalışır */});
+  });
+}
+</script>
+</body>
+</html>
